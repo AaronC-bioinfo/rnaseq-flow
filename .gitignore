@@ -1,0 +1,24 @@
+# Project rules: these never go to GitHub
+_claude/
+*Blueprint*.md
+data/
+
+# Nextflow run clutter (made fresh on every run)
+work/
+.nextflow/
+.nextflow.log*
+results/
+
+# nf-test clutter
+.nf-test/
+.nf-test.log
+
+# Personal Claude Code settings for this project
+.claude/settings.local.json
+
+# Editor and OS junk
+*.swp
+.DS_Store
+
+# Claude Code instructions (local only)
+CLAUDE.md
