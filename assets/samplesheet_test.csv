@@ -1,0 +1,5 @@
+sample,fastq_1,fastq_2,strandedness,condition,donor
+SRR1039508,tests/data/SRR1039508_R1.fastq.gz,tests/data/SRR1039508_R2.fastq.gz,auto,untreated,N61311
+SRR1039509,tests/data/SRR1039509_R1.fastq.gz,tests/data/SRR1039509_R2.fastq.gz,auto,dex,N61311
+SRR1039512,tests/data/SRR1039512_R1.fastq.gz,tests/data/SRR1039512_R2.fastq.gz,auto,untreated,N052611
+SRR1039513,tests/data/SRR1039513_R1.fastq.gz,tests/data/SRR1039513_R2.fastq.gz,auto,dex,N052611
