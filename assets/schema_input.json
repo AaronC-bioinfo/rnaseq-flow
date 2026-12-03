@@ -1,0 +1,52 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/AaronC-bioinfo/rnaseq-flow/main/assets/schema_input.json",
+    "title": "rnaseq-flow samplesheet",
+    "description": "One row per sample. Checked by nf-schema before any process runs.",
+    "type": "array",
+    "uniqueEntries": ["sample"],
+    "items": {
+        "type": "object",
+        "properties": {
+            "sample": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Sample name is required and cannot contain spaces",
+                "meta": ["id"]
+            },
+            "fastq_1": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+                "errorMessage": "Read 1 FASTQ must exist, have no spaces, and end in .fq.gz or .fastq.gz"
+            },
+            "fastq_2": {
+                "type": "string",
+                "format": "file-path",
+                "exists": true,
+                "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+                "errorMessage": "Read 2 FASTQ must exist, have no spaces, and end in .fq.gz or .fastq.gz"
+            },
+            "strandedness": {
+                "type": "string",
+                "enum": ["auto", "forward", "reverse", "unstranded"],
+                "errorMessage": "Strandedness must be one of: auto, forward, reverse, unstranded",
+                "meta": ["strandedness"]
+            },
+            "condition": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Condition is required and cannot contain spaces",
+                "meta": ["condition"]
+            },
+            "donor": {
+                "type": "string",
+                "pattern": "^\\S+$",
+                "errorMessage": "Donor is required and cannot contain spaces",
+                "meta": ["donor"]
+            }
+        },
+        "required": ["sample", "fastq_1", "fastq_2", "strandedness", "condition", "donor"]
+    }
+}
