@@ -35,7 +35,28 @@ wget -c -nv $RETRY -P data/ref https://hgdownload.soe.ucsc.edu/goldenPath/hg38/c
 len=$(seqkit fx2tab -n -l data/ref/chr22.fa.gz | awk '{print $2}')
 [ "$len" -eq 50818468 ] || { echo "chr22 is $len bp, expected 50818468 (GRCh38)" >&2; exit 1; }
 
-# 3) Mini reference (chr22 transcripts + 6 marker genes, chr22 as decoy)  -- next
+# 3) Mini reference: chr22 transcripts + transcripts of 6 dex marker genes (none on chr22),
+#    chr22 genome as decoy. Original GENCODE headers kept, so --gencode is tested too.
+#    GENCODE 50 gives 15,195 transcripts; Salmon drops exact-duplicate sequences.
+M=data/ref/mini
+mkdir -p "$M"
+zcat data/ref/gencode.v50.annotation.gtf.gz \
+  | awk -F'\t' -v m='^(FKBP5|TSC22D3|DUSP1|KLF15|PER1|CRISPLD2)$' '
+      $3 == "transcript" {
+        match($9, /transcript_id "[^"]+"/); tid   = substr($9, RSTART+15, RLENGTH-16)
+        match($9, /gene_name "[^"]+"/);     gname = substr($9, RSTART+11, RLENGTH-12)
+        if ($1 == "chr22" || gname ~ m) print tid "\t" gname "\t" $1
+      }' > "$M/selected.tsv"
+cut -f1 "$M/selected.tsv" > "$M/tx_ids.txt"
+seqkit grep --id-regexp '^([^|]+)\|' -f "$M/tx_ids.txt" \
+  data/ref/gencode.v50.transcripts.fa.gz -o "$M/transcripts.fa.gz"
+n_ids=$(wc -l < "$M/tx_ids.txt")
+n_seq=$(seqkit stats -T "$M/transcripts.fa.gz" | awk 'NR==2 {print $4}')
+[ "$n_ids" -eq "$n_seq" ] || { echo "asked for $n_ids transcripts, got $n_seq" >&2; exit 1; }
+seqkit seq -u data/ref/chr22.fa.gz -o "$M/chr22_decoy.fa.gz"              # UCSC soft-masks repeats
+cat "$M/transcripts.fa.gz" "$M/chr22_decoy.fa.gz" > "$M/gentrome.fa.gz"   # decoy must come last
+echo chr22 > "$M/decoys.txt"
+salmon index -t "$M/gentrome.fa.gz" -d "$M/decoys.txt" --gencode -k 31 -p "$THREADS" -i "$M/salmon_index"
 # 4) Keep mapped pairs, subsample to 50k pairs (seed 42)                     -- next
 
 echo "Test data ready."
