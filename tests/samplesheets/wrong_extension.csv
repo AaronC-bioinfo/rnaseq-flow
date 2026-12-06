@@ -1,3 +1,3 @@
 sample,fastq_1,fastq_2,strandedness,condition,donor
-SRR1039508,tests/data/SRR1039508_R1.fastq,tests/data/SRR1039508_R2.fastq.gz,auto,untreated,N61311
+SRR1039508,tests/data/ref/transcripts.fa.gz,tests/data/SRR1039508_R2.fastq.gz,auto,untreated,N61311
 SRR1039509,tests/data/SRR1039509_R1.fastq.gz,tests/data/SRR1039509_R2.fastq.gz,auto,dex,N61311
