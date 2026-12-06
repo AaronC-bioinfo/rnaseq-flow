@@ -1,0 +1,134 @@
+// nf-test launches Nextflow from a per-test folder (.nf-test/tests/<hash>/), so the
+// relative FASTQ paths in the samplesheets (tests/data/...) would not be found there.
+// This helper copies a sheet into the test's launchDir with every "tests/data/" made
+// absolute, and returns the copy's path to pass as params.input.
+// The original sheets are only read, never changed.
+def absoluteSheet = { projectRoot, testLaunchDir, String sheet ->
+    def text = new File("${projectRoot}/${sheet}").text
+    def copy = new File("${testLaunchDir}", new File(sheet).name)
+    copy.parentFile.mkdirs()
+    copy.text = text.replace("tests/data/", "${projectRoot}/tests/data/")
+    return copy.absolutePath
+}
+
+nextflow_pipeline {
+
+    name "main.nf: samplesheet validation (INPUT_CHECK)"
+    script "../main.nf"
+
+    test("valid samplesheet gives 4 samples") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "assets/samplesheet_test.csv")
+            }
+        }
+
+        then {
+            def sampleLines = workflow.stdout.findAll { line -> line.startsWith("sample=") }
+            assertAll(
+                { assert workflow.success },
+                { assert sampleLines.size() == 4 },
+                { assert ["SRR1039508", "SRR1039509", "SRR1039512", "SRR1039513"].every { id ->
+                    sampleLines.any { line -> line.startsWith("sample=${id} ") }
+                } }
+            )
+        }
+    }
+
+    test("bad strandedness fails") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "tests/samplesheets/bad_strandedness.csv")
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            def entries = lines.findAll { line -> line.contains("-> Entry") }
+            assertAll(
+                { assert workflow.failed },
+                { assert entries.size() == 1 },
+                { assert entries.any { line -> line.contains("Expected any of [auto, forward, reverse, unstranded]") } }
+            )
+        }
+    }
+
+    test("duplicate sample fails") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "tests/samplesheets/duplicate_sample.csv")
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            def entries = lines.findAll { line -> line.contains("-> Entry") }
+            assertAll(
+                { assert workflow.failed },
+                { assert entries.size() == 1 },
+                { assert entries.any { line -> line.contains("Detected duplicate entries: [sample:SRR1039508]") } }
+            )
+        }
+    }
+
+    test("missing FASTQ file fails") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "tests/samplesheets/missing_file.csv")
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            def entries = lines.findAll { line -> line.contains("-> Entry") }
+            assertAll(
+                { assert workflow.failed },
+                { assert entries.size() == 1 },
+                { assert entries.any { line -> line.contains("NOPE_R1.fastq.gz") && line.contains("does not exist") } }
+            )
+        }
+    }
+
+    test("only one condition fails") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "tests/samplesheets/one_condition.csv")
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            def entries = lines.findAll { line -> line.contains("-> Entry") }
+            assertAll(
+                { assert workflow.failed },
+                { assert entries.size() == 0 },
+                { assert lines.any { line -> line.contains("found only: untreated") } }
+            )
+        }
+    }
+
+    test("wrong FASTQ extension fails") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "tests/samplesheets/wrong_extension.csv")
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            def entries = lines.findAll { line -> line.contains("-> Entry") }
+            assertAll(
+                { assert workflow.failed },
+                { assert entries.size() == 1 },
+                { assert entries.any { line -> line.contains("does not match regular expression") } }
+            )
+        }
+    }
+
+}
