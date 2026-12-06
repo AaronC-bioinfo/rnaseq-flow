@@ -57,6 +57,37 @@ seqkit seq -u data/ref/chr22.fa.gz -o "$M/chr22_decoy.fa.gz"              # UCSC
 cat "$M/transcripts.fa.gz" "$M/chr22_decoy.fa.gz" > "$M/gentrome.fa.gz"   # decoy must come last
 echo chr22 > "$M/decoys.txt"
 salmon index -t "$M/gentrome.fa.gz" -d "$M/decoys.txt" --gencode -k 31 -p "$THREADS" -i "$M/salmon_index"
-# 4) Keep mapped pairs, subsample to 50k pairs (seed 42)                     -- next
+# 4) Test reads: quantify each full run against the mini index, keep only the pairs that
+#    mapped, then take 50,000 pairs at random with seed 42. Salmon 2.12 lists only fully
+#    unmapped pairs (code "u"); half-mapped pairs count as mapped and are kept on purpose.
+#    Both mate files keep the same names in the same order, so one seed keeps pairs together.
+#    Skipped for runs whose test reads already exist. Big intermediates are deleted per run.
+N_PAIRS=50000
+T=data/work/test_reads
+mkdir -p "$T"
+for r in $RUNS; do
+  [ -f "$T/${r}_2.fastq.gz" ] && continue
+  Q=data/work/quant_full/$r
+  W=data/work/filter/$r
+  rm -rf "$Q"; mkdir -p "$W"
+  salmon quant -i "$M/salmon_index" -l A \
+    -1 "data/raw/${r}_1.fastq.gz" -2 "data/raw/${r}_2.fastq.gz" \
+    -p "$THREADS" --writeUnmappedNames -o "$Q"
+  zcat "data/raw/${r}_1.fastq.gz" | awk 'NR % 4 == 1 {print substr($1, 2)}' | LC_ALL=C sort > "$W/all_names.txt"
+  cut -d' ' -f1 "$Q/aux_info/unmapped_names.txt" | LC_ALL=C sort > "$W/unmapped_names.txt"
+  LC_ALL=C comm -23 "$W/all_names.txt" "$W/unmapped_names.txt" > "$W/mapped_names.txt"
+  n_all=$(wc -l < "$W/all_names.txt"); n_un=$(wc -l < "$W/unmapped_names.txt"); n_map=$(wc -l < "$W/mapped_names.txt")
+  [ $((n_un + n_map)) -eq "$n_all" ] || { echo "$r: $n_un unmapped + $n_map mapped != $n_all reads" >&2; exit 1; }
+  for m in 1 2; do
+    seqkit grep -f "$W/mapped_names.txt" "data/raw/${r}_${m}.fastq.gz" \
+      | seqtk sample -s42 - "$N_PAIRS" | gzip -n > "$T/${r}_${m}.fastq.gz"
+  done
+  cmp <(seqkit seq -n -i "$T/${r}_1.fastq.gz") <(seqkit seq -n -i "$T/${r}_2.fastq.gz") \
+    || { echo "$r: mate files out of sync" >&2; exit 1; }
+  n=$(seqkit stats -T "$T/${r}_1.fastq.gz" | awk 'NR==2 {print $4}')
+  [ "$n" -eq "$N_PAIRS" ] || { echo "$r: got $n pairs, expected $N_PAIRS" >&2; exit 1; }
+  rm -rf "$W" "$Q/aux_info/unmapped_names.txt"
+done
+seqkit stats "$T"/*.fastq.gz
 
 echo "Test data ready."
