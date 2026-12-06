@@ -1,7 +1,7 @@
 # Project rules: these never go to GitHub
 _claude/
 *Blueprint*.md
-data/
+/data/
 
 # Nextflow run clutter (made fresh on every run)
 work/
