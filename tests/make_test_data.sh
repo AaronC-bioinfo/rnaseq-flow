@@ -36,7 +36,7 @@ len=$(seqkit fx2tab -n -l data/ref/chr22.fa.gz | awk '{print $2}')
 [ "$len" -eq 50818468 ] || { echo "chr22 is $len bp, expected 50818468 (GRCh38)" >&2; exit 1; }
 
 # 3) Mini reference: chr22 transcripts + transcripts of 6 dex marker genes (none on chr22),
-#    chr22 genome as decoy. Original GENCODE headers kept, so --gencode is tested too.
+#    a 5 Mb slice of chr22 as decoy. Original GENCODE headers kept, so --gencode is tested too.
 #    GENCODE 50 gives 15,195 transcripts; Salmon drops exact-duplicate sequences.
 M=data/ref/mini
 mkdir -p "$M"
@@ -53,14 +53,19 @@ seqkit grep --id-regexp '^([^|]+)\|' -f "$M/tx_ids.txt" \
 n_ids=$(wc -l < "$M/tx_ids.txt")
 n_seq=$(seqkit stats -T "$M/transcripts.fa.gz" | awk 'NR==2 {print $4}')
 [ "$n_ids" -eq "$n_seq" ] || { echo "asked for $n_ids transcripts, got $n_seq" >&2; exit 1; }
-seqkit seq -u data/ref/chr22.fa.gz -o "$M/chr22_decoy.fa.gz"              # UCSC soft-masks repeats
-cat "$M/transcripts.fa.gz" "$M/chr22_decoy.fa.gz" > "$M/gentrome.fa.gz"   # decoy must come last
-echo chr22 > "$M/decoys.txt"
+# Decoy = chr22:30,000,001-35,000,000: 0% N, gene-rich, away from the centromere and the 22q11
+# repeats. Whole chr22 was 11.8 MB zipped; this slice is ~1.6 MB, so all test data stays under ~30 MB.
+DECOY=chr22_30000001_35000000
+seqkit subseq -r 30000001:35000000 data/ref/chr22.fa.gz | seqkit seq -u \
+  | seqkit replace -p '.*' -r "$DECOY" -o "$M/decoy.fa.gz"             # UCSC soft-masks repeats
+cat "$M/transcripts.fa.gz" "$M/decoy.fa.gz" > "$M/gentrome.fa.gz"      # decoy must come last
+echo "$DECOY" > "$M/decoys.txt"
 salmon index -t "$M/gentrome.fa.gz" -d "$M/decoys.txt" --gencode -k 31 -p "$THREADS" -i "$M/salmon_index"
 # 4) Test reads: quantify each full run against the mini index, keep only the pairs that
 #    mapped, then take 50,000 pairs at random with seed 42. Salmon 2.12 lists only fully
 #    unmapped pairs (code "u"); half-mapped pairs count as mapped and are kept on purpose.
 #    Both mate files keep the same names in the same order, so one seed keeps pairs together.
+#    Headers are cut to the read ID (@SRR….N) and the + line is left bare: ~20% smaller zipped.
 #    Skipped for runs whose test reads already exist. Big intermediates are deleted per run.
 N_PAIRS=50000
 T=data/work/test_reads
@@ -80,7 +85,9 @@ for r in $RUNS; do
   [ $((n_un + n_map)) -eq "$n_all" ] || { echo "$r: $n_un unmapped + $n_map mapped != $n_all reads" >&2; exit 1; }
   for m in 1 2; do
     seqkit grep -f "$W/mapped_names.txt" "data/raw/${r}_${m}.fastq.gz" \
-      | seqtk sample -s42 - "$N_PAIRS" | gzip -n > "$T/${r}_${m}.fastq.gz"
+      | seqtk sample -s42 - "$N_PAIRS" \
+      | awk 'NR % 4 == 1 {print $1; next} NR % 4 == 3 {print "+"; next} {print}' \
+      | gzip -n > "$T/${r}_${m}.fastq.gz"
   done
   cmp <(seqkit seq -n -i "$T/${r}_1.fastq.gz") <(seqkit seq -n -i "$T/${r}_2.fastq.gz") \
     || { echo "$r: mate files out of sync" >&2; exit 1; }
