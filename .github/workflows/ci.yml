@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# The job only needs to read the code.
+permissions:
+  contents: read
+
+env:
+  # Exact tool versions, and the SHA-256 of each release file.
+  # To upgrade: change the version, download the new file, update its checksum.
+  NEXTFLOW_VERSION: "26.10.7"
+  NEXTFLOW_SHA256: "c54cd4b7be058e8954180b378a8efa6d61085bc433d7d9b06ec2cad2ad6580a6"
+  NFTEST_VERSION: "0.9.5"
+  NFTEST_SHA256: "b7679eb90cdc9642bfa89e9634db02ce6e699de53ad35ef0e2f4847634fc1641"
+  # Plain log lines instead of a live-updating screen (easier to read in CI).
+  NXF_ANSI_LOG: "false"
+
+jobs:
+  lint-and-test:
+    name: Lint and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Java 21 (Temurin)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Nextflow ${{ env.NEXTFLOW_VERSION }}
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/nextflow" \
+            "https://github.com/nextflow-io/nextflow/releases/download/v${NEXTFLOW_VERSION}/nextflow-${NEXTFLOW_VERSION}-dist"
+          echo "${NEXTFLOW_SHA256}  $HOME/.local/bin/nextflow" | sha256sum -c -
+          chmod +x "$HOME/.local/bin/nextflow"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/nextflow" -version
+
+      - name: Install nf-test ${{ env.NFTEST_VERSION }}
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/nf-test.tar.gz" \
+            "https://github.com/askimed/nf-test/releases/download/v${NFTEST_VERSION}/nf-test-${NFTEST_VERSION}.tar.gz"
+          echo "${NFTEST_SHA256}  $RUNNER_TEMP/nf-test.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/nf-test.tar.gz" -C "$HOME/.local/bin" nf-test nf-test.jar
+          nf-test version
+
+      - name: Lint Nextflow code
+        run: nextflow lint .
+
+      - name: Run pipeline tests
+        run: nf-test test tests/main.nf.test
