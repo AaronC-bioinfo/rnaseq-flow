@@ -1,5 +1,7 @@
 # rnaseq-flow
 
+[![CI](https://github.com/AaronC-bioinfo/rnaseq-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/AaronC-bioinfo/rnaseq-flow/actions/workflows/ci.yml)
+
 A small, containerized, tested Nextflow DSL2 pipeline for bulk RNA-seq:
 FastQC → fastp → Salmon → tximeta → DESeq2 → fgsea.
 
