@@ -97,4 +97,15 @@ for r in $RUNS; do
 done
 seqkit stats "$T"/*.fastq.gz
 
+# 5) Copy the finished test set into tests/data/ (the only test data committed to Git).
+#    Reads are renamed _1/_2 -> _R1/_R2 to match the samplesheets in assets/ and tests/samplesheets/.
+mkdir -p tests/data/ref
+for f in "$T"/*_1.fastq.gz; do
+  r=$(basename "$f" _1.fastq.gz)
+  cp "$f" "tests/data/${r}_R1.fastq.gz"
+  cp "$T/${r}_2.fastq.gz" "tests/data/${r}_R2.fastq.gz"
+done
+cp "$M/transcripts.fa.gz" "$M/decoy.fa.gz" tests/data/ref/
+du -sh tests/data
+
 echo "Test data ready."
