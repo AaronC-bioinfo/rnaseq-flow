@@ -56,7 +56,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: a `nextflow_pipeline` test with `-profile test,docker`: MultiQC report exists, 4 quant folders exist, every sample's mapping rate is above 50%.
   - Files: `tests/main.nf.test` (or a new `tests/pipeline.nf.test`), snapshot
   - Done when: `nf-test test tests modules --profile docker`
-- [ ] **M2-T11** — Docs for M2
+- [x] **M2-T11** — Docs for M2 (after 8c82373)
   - Goal: `docs/output.md` (one section per module: FastQC, fastp, Salmon, MultiQC, pipeline_info), `docs/containers.md` (tool, version, image digest), README status "M2 done, M3 next".
   - Files: `docs/output.md`, `docs/containers.md`, `README.md`
   - Done when: `grep -q fastp docs/output.md && grep -q sha256 docs/containers.md`

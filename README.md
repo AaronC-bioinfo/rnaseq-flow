@@ -9,7 +9,9 @@ FastQC → fastp → Salmon → tximeta → DESeq2 → fgsea.
 and can explain line by line, with known-answer biology checked in CI
 (for example, FKBP5 must go up with dexamethasone in the airway test data).
 
-**Status:** work in progress. M1 (skeleton, test data, CI) is done; next is M2 (QC + quantification: FastQC, fastp, Salmon, MultiQC).
+**Status:** work in progress. M2 done (QC + quantification: FastQC, fastp, Salmon, MultiQC, tested end to end on the test profile); M3 next (tximeta, DESeq2, fgsea).
+
+**Docs:** [output files](docs/output.md) · [containers](docs/containers.md)
 
 ## License
 MIT — see [LICENSE](LICENSE).
