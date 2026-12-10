@@ -40,7 +40,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: move the samplesheet check out of `main.nf` into `subworkflows/local/input_check`, same behaviour. The existing samplesheet tests must still pass unchanged.
   - Files: `subworkflows/local/input_check/main.nf`, `main.nf`
   - Done when: `nextflow lint . && nf-test test tests --profile docker`
-- [ ] **M2-T07** — Test profile
+- [x] **M2-T07** — Test profile (after 7e8cda4)
   - Goal: `conf/test.config` + a `test` profile that points at `assets/samplesheet_test.csv` and `tests/data/ref/`, with small resource limits.
   - Files: `conf/test.config`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow config -profile test,docker . | grep -q input`
