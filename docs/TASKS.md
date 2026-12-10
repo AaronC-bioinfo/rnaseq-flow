@@ -64,7 +64,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
 ## M3 — Gene level + differential expression
 Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, including the FKBP5 known-answer check.
 
-- [ ] **M3-T01** — R container
+- [!] **M3-T01** — R container — BLOCKED: needs Aaron: no existing image has DESeq2+apeglm+fgsea+msigdbr+tximport (BioContainers mulled combos only have fgsea+optparse; Seqera Containers dry-run for DESeq2 1.50.2/apeglm 1.32.0/fgsea 1.36.2/tximport 1.38.2/msigdbr 26.1.1 says cached:false), so one must be built; note msigdbr ≥24.1 downloads MSigDB data at run time (needs internet)
   - Goal: find one existing image (BioContainers mulled or Seqera Containers) with R 4.5+, tximeta/tximport, DESeq2, apeglm, fgsea, msigdbr, ggplot2, pheatmap, yaml; pin it by digest. If none exists and one must be built: BLOCKED (needs Aaron). Check whether msigdbr needs the internet at run time and record it.
   - Files: `modules/local/deseq2/environment.yml` (shared env notes), `docs/containers.md`
   - Done when: `docker run --rm <image@digest> Rscript -e 'suppressMessages({library(DESeq2);library(apeglm);library(fgsea);library(msigdbr);library(tximport)})'`
