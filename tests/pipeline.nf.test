@@ -1,0 +1,90 @@
+// End-to-end test of the M2 pipeline (QC + quantification) on the `test` profile.
+// Run it with: nf-test test tests/pipeline.nf.test --profile docker
+//
+// Why `config` and not `profile "test"`: a profile on the nf-test command line
+// (--profile docker) replaces the one in the test file, so Nextflow got only
+// -profile docker. The `test` profile is just `includeConfig 'conf/test.config'`,
+// so loading that file here plus --profile docker gives the same settings as
+// nextflow run . -profile test,docker.
+
+// nf-test launches Nextflow from a per-test folder (.nf-test/tests/<hash>/), so the
+// relative FASTQ paths in assets/samplesheet_test.csv (tests/data/...) would not be
+// found there. Same helper as in tests/main.nf.test: copy the sheet into the test's
+// launchDir with every "tests/data/" made absolute. The original sheet is only read.
+def absoluteSheet = { projectRoot, testLaunchDir, String sheet ->
+    def text = new File("${projectRoot}/${sheet}").text
+    def copy = new File("${testLaunchDir}", new File(sheet).name)
+    copy.parentFile.mkdirs()
+    copy.text = text.replace("tests/data/", "${projectRoot}/tests/data/")
+    return copy.absolutePath
+}
+
+nextflow_pipeline {
+
+    name "main.nf: M2 pipeline (QC + quantification) on the test profile"
+    script "../main.nf"
+    config "../conf/test.config"
+
+    tag "pipeline"
+
+    test("test profile: MultiQC report, 4 quant folders, mapping rate above 50%") {
+
+        when {
+            params {
+                // Only the sheet path and outdir are set here; the reference and the
+                // small resource limits come from the test profile (conf/test.config).
+                input  = absoluteSheet(projectDir, launchDir, "assets/samplesheet_test.csv")
+                outdir = "${outputDir}"
+            }
+        }
+
+        then {
+            def samples = ["SRR1039508", "SRR1039509", "SRR1039512", "SRR1039513"]
+            def salmonDir = new File("${outputDir}/salmon")
+            def quantDirs = (salmonDir.list() ?: [] as String[]).sort()
+            def info = samples.collectEntries { id ->
+                [ (id): path("${outputDir}/salmon/${id}/aux_info/meta_info.json").json ]
+            }
+            def lib = samples.collectEntries { id ->
+                [ (id): path("${outputDir}/salmon/${id}/lib_format_counts.json").json ]
+            }
+            // percent_mapped is 0-100 in salmon's meta_info.json
+            def rates = samples.collectEntries { id -> [ (id): info[id].percent_mapped / 100 ] }
+            def report = new File("${outputDir}/multiqc/multiqc_report.html")
+            // software_versions.yml without the Nextflow line, so the snapshot
+            // does not change when CI tests another Nextflow version
+            def versions = path("${outputDir}/pipeline_info/software_versions.yml").readLines()
+                .findAll { line -> !line.trim().startsWith("Nextflow:") }
+
+            assertAll(
+                { assert workflow.success },
+                // MultiQC report exists and is a real HTML page
+                { assert report.isFile() },
+                { assert report.length() > 0 },
+                { assert report.text.contains("MultiQC") },
+                // 4 quant folders, one per sample, each with its quant.sf
+                { assert quantDirs == samples },
+                { assert samples.every { id -> new File("${outputDir}/salmon/${id}/quant.sf").isFile() } },
+                // Every sample maps above 50% (the --min_pass_reads/--min_mapping_rate
+                // gates only warn; this test makes it a hard check on the test data)
+                { assert rates.every { id, rate -> rate > 0.50 } },
+                { assert !(workflow.stdout + workflow.stderr).any { line -> line.contains("below --min_mapping_rate") } },
+                // Stable things only: names, detected library type, read pairs Salmon
+                // saw after fastp, versions. No md5s of reports or estimated counts,
+                // which hold dates or can shift with threads.
+                { assert snapshot(
+                    quantDirs,
+                    samples.collectEntries { id -> [ (id): new File("${outputDir}/salmon/${id}").list().sort() ] },
+                    samples.collectEntries { id -> [ (id): lib[id].expected_format ] },
+                    samples.collectEntries { id -> [ (id): info[id].num_processed ] },
+                    new File("${outputDir}/multiqc").list().sort(),
+                    // no execution_trace.txt here: nf-test passes its own -with-trace
+                    // (meta/trace.csv), which replaces the trace file from nextflow.config
+                    new File("${outputDir}/pipeline_info").list().sort(),
+                    versions
+                ).match() }
+            )
+        }
+    }
+
+}

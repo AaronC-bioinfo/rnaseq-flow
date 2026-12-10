@@ -52,7 +52,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: every run writes `pipeline_info/` (execution report, timeline, trace, DAG, params JSON) and a `software_versions.yml` collected from the `versions` topic.
   - Files: `nextflow.config`, `main.nf`
   - Done when: `nextflow run . -profile test,docker --outdir results && test -s results/pipeline_info/software_versions.yml`
-- [ ] **M2-T10** — Pipeline test for M2
+- [x] **M2-T10** — Pipeline test for M2 (after 74a5452)
   - Goal: a `nextflow_pipeline` test with `-profile test,docker`: MultiQC report exists, 4 quant folders exist, every sample's mapping rate is above 50%.
   - Files: `tests/main.nf.test` (or a new `tests/pipeline.nf.test`), snapshot
   - Done when: `nf-test test tests modules --profile docker`

@@ -1,0 +1,90 @@
+{
+    "test profile: MultiQC report, 4 quant folders, mapping rate above 50%": {
+        "content": [
+            [
+                "SRR1039508",
+                "SRR1039509",
+                "SRR1039512",
+                "SRR1039513"
+            ],
+            {
+                "SRR1039508": [
+                    "aux_info",
+                    "cmd_info.json",
+                    "libParams",
+                    "lib_format_counts.json",
+                    "logs",
+                    "quant.sf"
+                ],
+                "SRR1039509": [
+                    "aux_info",
+                    "cmd_info.json",
+                    "libParams",
+                    "lib_format_counts.json",
+                    "logs",
+                    "quant.sf"
+                ],
+                "SRR1039512": [
+                    "aux_info",
+                    "cmd_info.json",
+                    "libParams",
+                    "lib_format_counts.json",
+                    "logs",
+                    "quant.sf"
+                ],
+                "SRR1039513": [
+                    "aux_info",
+                    "cmd_info.json",
+                    "libParams",
+                    "lib_format_counts.json",
+                    "logs",
+                    "quant.sf"
+                ]
+            },
+            {
+                "SRR1039508": "IU",
+                "SRR1039509": "IU",
+                "SRR1039512": "IU",
+                "SRR1039513": "IU"
+            },
+            {
+                "SRR1039508": 49690,
+                "SRR1039509": 49515,
+                "SRR1039512": 49501,
+                "SRR1039513": 49295
+            },
+            [
+                "multiqc_report.html",
+                "multiqc_report_data"
+            ],
+            [
+                "execution_report.html",
+                "execution_timeline.html",
+                "params.json",
+                "pipeline_dag.html",
+                "software_versions.yml"
+            ],
+            [
+                "FASTP:",
+                "  fastp: \"1.4.0\"",
+                "FASTQC_RAW:",
+                "  fastqc: \"0.12.1\"",
+                "FASTQC_TRIMMED:",
+                "  fastqc: \"0.12.1\"",
+                "MULTIQC:",
+                "  multiqc: \"1.35\"",
+                "SALMON_INDEX:",
+                "  salmon: \"2.12.0\"",
+                "SALMON_QUANT:",
+                "  salmon: \"2.12.0\"",
+                "Workflow:",
+                "  rnaseq-flow: \"0.1.0dev\""
+            ]
+        ],
+        "timestamp": "2026-12-10T17:15:37.099653316",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
