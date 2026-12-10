@@ -36,7 +36,9 @@ Then:
 2. **One** commit with the code and the tick: `git add <files>` (name them; never `git add -A`), then
    `git commit -m "<what> because <why>"`. No `Co-Authored-By`, no "Generated with", no AI attribution of any kind.
    Check with `git log -1 --format=%B`.
-3. `git push`, then `gh run watch $(gh run list --limit 1 --json databaseId -q '.[0].databaseId') --exit-status`.
+3. `git push`, wait about 15 s (`sleep 15`) so GitHub can start the run, then watch the CI run for **this exact commit**:
+   `gh run watch $(gh run list --commit $(git rev-parse HEAD) --limit 1 --json databaseId -q '.[0].databaseId') --exit-status`
+   (If the id comes back empty, wait 15 s more and try again, up to 3 times.)
 4. If CI is red: read the failed log (`gh run view --log-failed`), add a task **at the top** of the M-list
    (`- [ ] **FIX-NN** — <what failed>`, with Goal / Files / Done when), commit that as
    "Add FIX-NN task because CI run <id> failed at <step>", push, and stop. The next run fixes it.

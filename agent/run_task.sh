@@ -33,33 +33,48 @@ fi
 
 LOG_DIR="$REPO/_claude/logs"
 mkdir -p "$LOG_DIR"
-LOG="$LOG_DIR/$(date +%F)_${TASK_ID}.log"
-touch "$LOG"
-# A retry on the same day appends to the same log: remember where this run starts.
-START_LINE=$(( $(wc -l < "$LOG") + 1 ))
-this_run() { tail -n +"$START_LINE" "$LOG"; }
+LOG="$LOG_DIR/$(date +%F)_${TASK_ID}.log"              # short log: start/end lines + the agent's final message
+STREAM="$LOG_DIR/$(date +%F)_${TASK_ID}.stream.jsonl"  # everything, live (one JSON event per line)
+touch "$LOG" "$STREAM"
+# A retry on the same day appends to the same files: remember where this run starts in the stream.
+STREAM_START=$(( $(wc -l < "$STREAM") + 1 ))
+# The agent's final message for THIS run only. The status checks read this file and nothing else,
+# because the stream also contains AGENT_RULES.md, which itself mentions both status words.
+RESULT_TXT=$(mktemp)
+trap 'rm -f "$RESULT_TXT"' EXIT
 
 {
     echo "===== $(date '+%F %T') start $TASK_ID (max turns $MAX_TURNS, timeout $TASK_TIMEOUT)"
     echo "HEAD: $(git log --oneline -1)"
 } >> "$LOG"
 echo "Running $TASK_ID — log: $LOG"
+echo "Watch it live: tail -f $STREAM | jq -rR 'fromjson? | select(.type==\"assistant\") | .message.content[]? | select(.type==\"text\") | .text'"
 
 # timeout: stop after TASK_TIMEOUT; kill hard 60 s later if it ignores the stop.
 # --settings: load the agent-only permissions (chats with Aaron do not use them).
 # --permission-mode dontAsk: anything not allowed in agent/settings.json is refused, never asked.
+# --output-format stream-json --verbose: write every step as it happens, not only the end.
 set +e
 timeout --kill-after=60s "$TASK_TIMEOUT" \
     claude -p "$PROMPT" \
         --max-turns "$MAX_TURNS" \
         --settings "$REPO/agent/settings.json" \
         --permission-mode dontAsk \
-        --output-format text \
-    >> "$LOG" 2>&1
+        --output-format stream-json \
+        --verbose \
+    >> "$STREAM" 2>> "$LOG"
 STATUS=$?
 set -e
 
-echo "===== $(date '+%F %T') end $TASK_ID (claude exit $STATUS)" >> "$LOG"
+# Pull out only this run's final result text (fromjson? skips any line that is not valid JSON).
+tail -n +"$STREAM_START" "$STREAM" \
+    | jq -rR 'fromjson? | select(.type=="result") | .result // empty' > "$RESULT_TXT" || true
+SUBTYPE=$(tail -n +"$STREAM_START" "$STREAM" | jq -rR 'fromjson? | select(.type=="result") | .subtype // empty' | tail -1 || true)
+
+{
+    cat "$RESULT_TXT"
+    echo "===== $(date '+%F %T') end $TASK_ID (claude exit $STATUS, result: ${SUBTYPE:-none})"
+} >> "$LOG"
 
 if [[ $STATUS -eq 124 || $STATUS -eq 137 ]]; then
     echo "$TASK_ID: timed out after $TASK_TIMEOUT." | tee -a "$LOG"
@@ -67,7 +82,7 @@ if [[ $STATUS -eq 124 || $STATUS -eq 137 ]]; then
 fi
 
 # BLOCKED: the agent said so, or the task line is now marked [!]
-if grep -q 'AGENT_STATUS: BLOCKED' <(this_run) || grep -qE "^- \[!\] \*\*${TASK_ID}\*\*" docs/TASKS.md; then
+if grep -q 'AGENT_STATUS: BLOCKED' "$RESULT_TXT" || grep -qE "^- \[!\] \*\*${TASK_ID}\*\*" docs/TASKS.md; then
     echo "$TASK_ID: BLOCKED. See docs/TASKS.md and $LOG" | tee -a "$LOG"
     exit 2
 fi
@@ -78,7 +93,7 @@ if [[ $STATUS -ne 0 ]]; then
 fi
 
 # DONE only counts if the task is really ticked in TASKS.md
-if grep -q 'AGENT_STATUS: DONE' <(this_run) && grep -qE "^- \[x\] \*\*${TASK_ID}\*\*" docs/TASKS.md; then
+if grep -q 'AGENT_STATUS: DONE' "$RESULT_TXT" && grep -qE "^- \[x\] \*\*${TASK_ID}\*\*" docs/TASKS.md; then
     echo "$TASK_ID: done ($(git log --oneline -1))" | tee -a "$LOG"
     exit 0
 fi
