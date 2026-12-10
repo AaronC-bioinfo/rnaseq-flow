@@ -11,6 +11,9 @@
 #   MAX_TURNS=80  TASK_TIMEOUT=90m  agent/run_task.sh
 set -euo pipefail
 
+# Nextflow 26.04+ turns on "agent output mode" when CLAUDECODE is set (Claude Code sets it); it glues view() lines together and breaks the samplesheet test. CI does not set CLAUDECODE, so turn it off here to match CI.
+export NXF_AGENT_MODE=false
+
 REPO="$HOME/projects/P1_rnaseq-flow"
 MAX_TURNS="${MAX_TURNS:-80}"
 TASK_TIMEOUT="${TASK_TIMEOUT:-90m}"
