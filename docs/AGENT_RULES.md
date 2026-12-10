@@ -25,6 +25,8 @@ When a task touches data (FASTQ, FASTA, GTF, TSV, counts), inspect it first and 
 - Never edit `data/` by hand. Change data only through scripts in the repo (`scripts/`, `tests/make_test_data.sh`).
 - Downloads over 5 GB, a new tool to install on this machine, or anything that needs sudo: BLOCKED "needs Aaron" (§6).
 - Work only inside `~/projects/P1_rnaseq-flow` (and `~/data` if a task says so).
+- Temporary copies and scratch files go in work/ (git-ignored), never in the repo root.
+- NXF_AGENT_MODE=false is already set by run_task.sh. Run nextflow and nf-test plainly, with no environment-variable prefix: prefixed commands are refused.
 
 ## 4. Done means all three pass
 1. `nextflow lint .`
