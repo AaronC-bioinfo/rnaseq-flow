@@ -44,7 +44,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: `conf/test.config` + a `test` profile that points at `assets/samplesheet_test.csv` and `tests/data/ref/`, with small resource limits.
   - Files: `conf/test.config`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow config -profile test,docker . | grep -q input`
-- [ ] **M2-T08** — Wire QC + quant into main.nf
+- [x] **M2-T08** — Wire QC + quant into main.nf (after 393cc60)
   - Goal: INPUT_CHECK → FASTQC (raw) → FASTP → FASTQC (trimmed) → SALMON_INDEX → SALMON_QUANT → MULTIQC. Choose one way to publish outputs (workflow `output {}` block or `publishDir`) and write down why. Warn (not fail) if FASTP keeps < `params.min_pass_reads` (0.70) or mapping rate < `params.min_mapping_rate` (0.50).
   - Files: `main.nf`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow run . -profile test,docker --outdir results && test -f results/multiqc/multiqc_report.html`

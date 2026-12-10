@@ -21,6 +21,9 @@ nextflow_pipeline {
         when {
             params {
                 input = absoluteSheet(projectDir, launchDir, "assets/samplesheet_test.csv")
+                // A valid sheet runs the whole pipeline, which needs the mini reference
+                transcript_fasta = "${projectDir}/tests/data/ref/transcripts.fa.gz"
+                genome_fasta = "${projectDir}/tests/data/ref/decoy.fa.gz"
             }
         }
 
