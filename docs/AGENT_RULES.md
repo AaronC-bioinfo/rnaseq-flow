@@ -52,6 +52,7 @@ Create one page in the Research Notebook, data source `collection://49b5616c-d3d
 | Type | `Build` (or `Debugging` for FIX tasks) |
 | Date | today |
 | Work Done | short points: what you did, what you inspected and saw (§2) |
+| Results / Findings | the key numbers from the task, measured not guessed: e.g. reads in / reads kept (%), mapping rate per sample, detected library type, file sizes, tests passed (`N/N`), CI run id and result |
 | Decisions Made | each decision **with why** |
 | Problems Encountered | what went wrong and the fix, or "none" |
 | Commits | short hash + message |
