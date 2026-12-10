@@ -16,7 +16,7 @@ the FASTQC module, docker profile, FASTQC nf-test, and CI running every nf-test 
 ## M2 — QC + quantification
 Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on the test profile, each with an nf-test.
 
-- [ ] **M2-T01** — FASTP module
+- [x] **M2-T01** — FASTP module (after 6b180d2)
   - Goal: `modules/local/fastp` trims paired reads with `--detect_adapter_for_pe` and quality trimming, writes trimmed reads, `--json`, `--html` and the log. Container pinned by digest (newest fastp on Bioconda). Version goes to the `versions` topic, like FASTQC.
   - Files: `modules/local/fastp/main.nf`, `environment.yml`, `tests/main.nf.test`, `tests/main.nf.test.snap`
   - Done when: `nextflow lint . && nf-test test modules/local/fastp --profile docker`

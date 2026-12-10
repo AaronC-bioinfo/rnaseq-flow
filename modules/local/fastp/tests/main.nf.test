@@ -1,0 +1,91 @@
+// nf-test starts Nextflow inside .nf-test/tests/<hash>/, so every input path is built
+// from projectDir (the project root, where nf-test.config lives) and checked to exist.
+
+nextflow_process {
+
+    name "Test Process FASTP"
+    script "../main.nf"
+    process "FASTP"
+
+    tag "modules"
+    tag "fastp"
+
+    test("paired-end") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'SRR1039508' ],
+                    [
+                        file("${projectDir}/tests/data/SRR1039508_R1.fastq.gz", checkIfExists: true),
+                        file("${projectDir}/tests/data/SRR1039508_R2.fastq.gz", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            // The html, json and log hold the run time and thread count, and with several
+            // threads read order in the trimmed FASTQs can change. So: snapshot file names
+            // and read counts (stable), not md5s.
+            def name = { f -> new File(f.toString()).name }
+            def trimmed = process.out.reads[0][1]
+            def json = path(process.out.json[0][1]).json
+            def readCounts = [
+                before_total_reads: json.summary.before_filtering.total_reads,
+                after_total_reads : json.summary.after_filtering.total_reads,
+                filtering_result  : json.filtering_result,
+                r1_lines          : path(trimmed[0]).linesGzip.size(),
+                r2_lines          : path(trimmed[1]).linesGzip.size()
+            ]
+            assertAll(
+                { assert process.success },
+                { assert trimmed.collect(name) == [ "SRR1039508_1.fastp.fastq.gz", "SRR1039508_2.fastp.fastq.gz" ] },
+                // 50,000 read pairs in, both mates counted.
+                { assert readCounts.before_total_reads == 100000 },
+                { assert readCounts.after_total_reads > 0 },
+                { assert readCounts.r1_lines == readCounts.r2_lines },
+                { assert readCounts.r1_lines / 4 * 2 == readCounts.after_total_reads },
+                { assert path(process.out.log[0][1]).text.contains("Read1 before filtering") },
+                { assert snapshot(
+                    trimmed.collect(name),
+                    name(process.out.json[0][1]),
+                    name(process.out.html[0][1]),
+                    name(process.out.log[0][1]),
+                    readCounts,
+                    process.out.versions_fastp
+                ).match() }
+            )
+        }
+    }
+
+    test("paired-end - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'SRR1039508' ],
+                    [
+                        file("${projectDir}/tests/data/SRR1039508_R1.fastq.gz", checkIfExists: true),
+                        file("${projectDir}/tests/data/SRR1039508_R2.fastq.gz", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+
+        then {
+            // Stub files are empty, so their md5 is always the same: snapshot everything.
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+}

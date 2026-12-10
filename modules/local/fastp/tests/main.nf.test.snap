@@ -1,0 +1,134 @@
+{
+    "paired-end": {
+        "content": [
+            [
+                "SRR1039508_1.fastp.fastq.gz",
+                "SRR1039508_2.fastp.fastq.gz"
+            ],
+            "SRR1039508.fastp.json",
+            "SRR1039508.fastp.html",
+            "SRR1039508.fastp.log",
+            {
+                "before_total_reads": 100000,
+                "after_total_reads": 99380,
+                "filtering_result": {
+                    "passed_filter_reads": 99380,
+                    "low_quality_reads": 16,
+                    "too_many_N_reads": 162,
+                    "adapter_dimer_reads": 0,
+                    "too_short_reads": 442,
+                    "too_long_reads": 0
+                },
+                "r1_lines": 198760,
+                "r2_lines": 198760
+            },
+            [
+                [
+                    "FASTP",
+                    "fastp",
+                    "1.4.0"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T15:17:12.98959126",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "paired-end - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            "SRR1039508_1.fastp.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_2.fastp.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "SRR1039508.fastp.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "SRR1039508.fastp.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "SRR1039508.fastp.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    [
+                        "FASTP",
+                        "fastp",
+                        "1.4.0"
+                    ]
+                ],
+                "html": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "SRR1039508.fastp.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "json": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "SRR1039508.fastp.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "log": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "SRR1039508.fastp.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "reads": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            "SRR1039508_1.fastp.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_2.fastp.fastq.gz:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "versions_fastp": [
+                    [
+                        "FASTP",
+                        "fastp",
+                        "1.4.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T15:18:03.823257073",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
