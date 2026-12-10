@@ -1,0 +1,136 @@
+{
+    "paired-end - libType A": {
+        "content": [
+            [
+                "aux_info",
+                "cmd_info.json",
+                "libParams",
+                "lib_format_counts.json",
+                "logs",
+                "quant.sf"
+            ],
+            {
+                "expected_format": "IU",
+                "compatible_ratio_ok": true,
+                "num_processed": 50000,
+                "gc_bias_correct": true,
+                "seq_bias_correct": true,
+                "salmon_version": "2.12.0"
+            },
+            15187,
+            [
+                [
+                    "SALMON_QUANT",
+                    "salmon",
+                    "2.12.0"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T15:40:52.160183611",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "paired-end - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            [
+                                "meta_info.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ],
+                            "lib_format_counts.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "quant.sf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "quant.sf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "lib_format_counts.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "3": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "meta_info.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "4": [
+                    [
+                        "SALMON_QUANT",
+                        "salmon",
+                        "2.12.0"
+                    ]
+                ],
+                "lib_format": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "lib_format_counts.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "meta_info": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "meta_info.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "quant": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        "quant.sf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "results": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            [
+                                "meta_info.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            ],
+                            "lib_format_counts.json:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "quant.sf:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "versions_salmon": [
+                    [
+                        "SALMON_QUANT",
+                        "salmon",
+                        "2.12.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T15:40:57.172550234",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

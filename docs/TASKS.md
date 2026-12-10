@@ -28,7 +28,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: build a decoy-aware index from a transcripts FASTA + genome FASTA (gentrome, `decoys.txt`, `-k 31`). Pin the Salmon version (open question from P1-09). Test on `tests/data/ref/`.
   - Files: `modules/local/salmon/index/` (main.nf, environment.yml, tests/)
   - Done when: `nextflow lint . && nf-test test modules/local/salmon/index --profile docker`
-- [ ] **M2-T04** — SALMON_QUANT module
+- [x] **M2-T04** — SALMON_QUANT module (after 1346ef6)
   - Goal: `--libType A --validateMappings --gcBias --seqBias`; outputs the quant folder (`quant.sf`, `lib_format_counts.json`, `meta_info.json`). The test builds the index in a `setup` block. Snapshot only stable things (file names, detected library type, row count), since quant values can shift with threads.
   - Files: `modules/local/salmon/quant/` (main.nf, environment.yml, tests/)
   - Done when: `nextflow lint . && nf-test test modules/local/salmon/quant --profile docker`
