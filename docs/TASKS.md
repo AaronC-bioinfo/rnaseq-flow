@@ -1,0 +1,176 @@
+# rnaseq-flow — task list
+
+The build agent works through this file from top to bottom, one task per run.
+Rules: [docs/AGENT_RULES.md](AGENT_RULES.md). Plan: the P1 blueprint (local only).
+
+**Status marks**
+- `- [ ]` not done · `- [x]` done (add the short hash of the commit before it) · `- [!]` BLOCKED (reason on the same line)
+- `(needs Aaron)` in a title = the agent must not try it. It marks it `[!]` right away and stops.
+- Fix tasks for a red CI go at the very top, as `FIX-01`, `FIX-02`, …
+
+**Done before this file existed:** M0 (environment), M1 (skeleton, test data, CI), and in M2:
+the FASTQC module, docker profile, FASTQC nf-test, and CI running every nf-test in Docker (up to 4906da0).
+
+---
+
+## M2 — QC + quantification
+Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on the test profile, each with an nf-test.
+
+- [ ] **M2-T01** — FASTP module
+  - Goal: `modules/local/fastp` trims paired reads with `--detect_adapter_for_pe` and quality trimming, writes trimmed reads, `--json`, `--html` and the log. Container pinned by digest (newest fastp on Bioconda). Version goes to the `versions` topic, like FASTQC.
+  - Files: `modules/local/fastp/main.nf`, `environment.yml`, `tests/main.nf.test`, `tests/main.nf.test.snap`
+  - Done when: `nextflow lint . && nf-test test modules/local/fastp --profile docker`
+- [ ] **M2-T02** — Resource labels and retry
+  - Goal: `conf/base.config` with the four labels from the blueprint (§6), retry on exit 137/140/143 with memory growing per attempt, and `process.resourceLimits` capped at what this 16 GB laptop can give (so `process_high` does not crash the local executor). Give FASTQC `process_low` and FASTP `process_medium`.
+  - Files: `conf/base.config`, `nextflow.config`, `modules/local/fastqc/main.nf`, `modules/local/fastp/main.nf`
+  - Done when: `nextflow lint . && nf-test test modules --profile docker`
+- [ ] **M2-T03** — SALMON_INDEX module
+  - Goal: build a decoy-aware index from a transcripts FASTA + genome FASTA (gentrome, `decoys.txt`, `-k 31`). Pin the Salmon version (open question from P1-09). Test on `tests/data/ref/`.
+  - Files: `modules/local/salmon/index/` (main.nf, environment.yml, tests/)
+  - Done when: `nextflow lint . && nf-test test modules/local/salmon/index --profile docker`
+- [ ] **M2-T04** — SALMON_QUANT module
+  - Goal: `--libType A --validateMappings --gcBias --seqBias`; outputs the quant folder (`quant.sf`, `lib_format_counts.json`, `meta_info.json`). The test builds the index in a `setup` block. Snapshot only stable things (file names, detected library type, row count), since quant values can shift with threads.
+  - Files: `modules/local/salmon/quant/` (main.nf, environment.yml, tests/)
+  - Done when: `nextflow lint . && nf-test test modules/local/salmon/quant --profile docker`
+- [ ] **M2-T05** — MULTIQC module
+  - Goal: one MultiQC report from all QC files, with `assets/multiqc_config.yml` (section order, sample names).
+  - Files: `modules/local/multiqc/` (main.nf, environment.yml, tests/), `assets/multiqc_config.yml`
+  - Done when: `nextflow lint . && nf-test test modules/local/multiqc --profile docker`
+- [ ] **M2-T06** — INPUT_CHECK subworkflow
+  - Goal: move the samplesheet check out of `main.nf` into `subworkflows/local/input_check`, same behaviour. The existing samplesheet tests must still pass unchanged.
+  - Files: `subworkflows/local/input_check/main.nf`, `main.nf`
+  - Done when: `nextflow lint . && nf-test test tests --profile docker`
+- [ ] **M2-T07** — Test profile
+  - Goal: `conf/test.config` + a `test` profile that points at `assets/samplesheet_test.csv` and `tests/data/ref/`, with small resource limits.
+  - Files: `conf/test.config`, `nextflow.config`
+  - Done when: `nextflow lint . && nextflow config -profile test,docker . | grep -q input`
+- [ ] **M2-T08** — Wire QC + quant into main.nf
+  - Goal: INPUT_CHECK → FASTQC (raw) → FASTP → FASTQC (trimmed) → SALMON_INDEX → SALMON_QUANT → MULTIQC. Choose one way to publish outputs (workflow `output {}` block or `publishDir`) and write down why. Warn (not fail) if FASTP keeps < `params.min_pass_reads` (0.70) or mapping rate < `params.min_mapping_rate` (0.50).
+  - Files: `main.nf`, `nextflow.config`
+  - Done when: `nextflow lint . && nextflow run . -profile test,docker --outdir results && test -f results/multiqc/multiqc_report.html`
+- [ ] **M2-T09** — Pipeline info and software versions
+  - Goal: every run writes `pipeline_info/` (execution report, timeline, trace, DAG, params JSON) and a `software_versions.yml` collected from the `versions` topic.
+  - Files: `nextflow.config`, `main.nf`
+  - Done when: `nextflow run . -profile test,docker --outdir results && test -s results/pipeline_info/software_versions.yml`
+- [ ] **M2-T10** — Pipeline test for M2
+  - Goal: a `nextflow_pipeline` test with `-profile test,docker`: MultiQC report exists, 4 quant folders exist, every sample's mapping rate is above 50%.
+  - Files: `tests/main.nf.test` (or a new `tests/pipeline.nf.test`), snapshot
+  - Done when: `nf-test test tests modules --profile docker`
+- [ ] **M2-T11** — Docs for M2
+  - Goal: `docs/output.md` (one section per module: FastQC, fastp, Salmon, MultiQC, pipeline_info), `docs/containers.md` (tool, version, image digest), README status "M2 done, M3 next".
+  - Files: `docs/output.md`, `docs/containers.md`, `README.md`
+  - Done when: `grep -q fastp docs/output.md && grep -q sha256 docs/containers.md`
+
+## M3 — Gene level + differential expression
+Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, including the FKBP5 known-answer check.
+
+- [ ] **M3-T01** — R container
+  - Goal: find one existing image (BioContainers mulled or Seqera Containers) with R 4.5+, tximeta/tximport, DESeq2, apeglm, fgsea, msigdbr, ggplot2, pheatmap, yaml; pin it by digest. If none exists and one must be built: BLOCKED (needs Aaron). Check whether msigdbr needs the internet at run time and record it.
+  - Files: `modules/local/deseq2/environment.yml` (shared env notes), `docs/containers.md`
+  - Done when: `docker run --rm <image@digest> Rscript -e 'suppressMessages({library(DESeq2);library(apeglm);library(fgsea);library(msigdbr);library(tximport)})'`
+- [ ] **M3-T02** — tx2gene table
+  - Goal: inspect the headers of `tests/data/ref/transcripts.fa.gz` first, then write `bin/make_tx2gene.py` (transcript → gene_id, gene_name) and a module that runs it. Record the header format in the notebook.
+  - Files: `bin/make_tx2gene.py`, `modules/local/tx2gene/`
+  - Done when: `nextflow lint . && nf-test test modules/local/tx2gene --profile docker`
+- [ ] **M3-T03** — TXIMPORT module
+  - Goal: `bin/tximport.R` (with `--help`): gene counts (`countsFromAbundance = "no"`), gene TPM, length-scaled counts, saved as TSV + RDS.
+  - Files: `bin/tximport.R`, `modules/local/tximport/`
+  - Done when: `nextflow lint . && nf-test test modules/local/tximport --profile docker`
+- [ ] **M3-T04** — DESEQ2_DE module
+  - Goal: `bin/deseq2_de.R`: pre-filter, `DESeq()`, `lfcShrink(type="apeglm")` for effect sizes with unshrunken p-values, BH with `alpha`, VST → PCA and sample-distance heatmap, one table per contrast (blueprint §10.7 columns). Params: `design`, `contrasts` (YAML), `alpha`, `lfc_threshold`.
+  - Files: `bin/deseq2_de.R`, `modules/local/deseq2/`, `assets/contrasts_test.yml`
+  - Done when: `nextflow lint . && nf-test test modules/local/deseq2 --profile docker`
+- [ ] **M3-T05** — FGSEA module
+  - Goal: `bin/fgsea.R`: rank by Wald `stat`, Hallmark sets via msigdbr, fixed seed, NES/padj/leading edge table, top up/down plot per contrast.
+  - Files: `bin/fgsea.R`, `modules/local/fgsea/`
+  - Done when: `nextflow lint . && nf-test test modules/local/fgsea --profile docker`
+- [ ] **M3-T06** — Parameter schema
+  - Goal: `nextflow_schema.json` for all params; validate at start with nf-schema `validateParameters()`. Add one negative test (a bad param fails with a clear message).
+  - Files: `nextflow_schema.json`, `main.nf`, `tests/`
+  - Done when: `nextflow lint . && nf-test test tests --profile docker`
+- [ ] **M3-T07** — QUANT_AND_DE subworkflow
+  - Goal: `subworkflows/local/quant_and_de` (TX2GENE → TXIMPORT → DESEQ2_DE → FGSEA) wired into `main.nf`, with a `nextflow_workflow` nf-test.
+  - Files: `subworkflows/local/quant_and_de/`, `main.nf`
+  - Done when: `nextflow lint . && nf-test test subworkflows --profile docker`
+- [ ] **M3-T08** — Known-answer assertion
+  - Goal: the pipeline test checks that FKBP5 has a positive log2 fold change for dex vs untreated, and that the DE table has at least one row.
+  - Files: `tests/main.nf.test` (or `tests/pipeline.nf.test`)
+  - Done when: `nf-test test tests --profile docker`
+- [ ] **M3-T09** — HTML report
+  - Goal: REPORT module (Quarto or RMarkdown, pick one and say why): design, QC summary, PCA, DE summary, volcano with known genes labelled, top pathways, software versions, command line.
+  - Files: `modules/local/report/`, `assets/report.qmd` (or .Rmd)
+  - Done when: `nextflow run . -profile test,docker --outdir results && test -s results/report/report.html`
+- [ ] **M3-T10** — CI matrix and honest README
+  - Goal: CI runs on Nextflow 26.04 (min) and 26.10.7 (each with checksum). README: the FKBP5 known-answer sentence is now true; status "M3 done". `docs/output.md` covers the new outputs.
+  - Files: `.github/workflows/ci.yml`, `README.md`, `docs/output.md`
+  - Done when: `nextflow lint . && nf-test test tests modules subworkflows --profile docker` and the pushed CI run is green
+
+## M4 — Dataset A full run (laptop)
+- [ ] **M4-T01** — Data inventory
+  - Goal: from `data/airway_runs.tsv` (ENA file report), write `docs/data_inventory.md`: the 8 runs, read counts, FASTQ bytes, total GB. Check the numbers against a fresh ENA query.
+  - Files: `docs/data_inventory.md`
+  - Done when: `grep -q SRR1039521 docs/data_inventory.md`
+- [ ] **M4-T02** — Fetch script for Dataset A
+  - Goal: `scripts/fetch_dataset_a.sh`: downloads the 8 runs from ENA into `data/raw/airway/` and checks md5s. Write and dry-run only (`--dry-run` lists URLs and total size). Do not download.
+  - Files: `scripts/fetch_dataset_a.sh`
+  - Done when: `bash scripts/fetch_dataset_a.sh --dry-run`
+- [ ] **M4-T03** — Download Dataset A (needs Aaron)
+  - Goal: run the fetch script (more than 5 GB).
+- [ ] **M4-T04** — Laptop reference (transcriptome only)
+  - Goal: `scripts/prepare_reference_laptop.sh`: GENCODE transcripts + GTF (pinned release, md5s) into `data/ref/`, plus `reference_manifest.json`. Stop and mark BLOCKED if the download is over 5 GB.
+  - Files: `scripts/prepare_reference_laptop.sh`
+  - Done when: `test -s data/ref/reference_manifest.json`
+- [ ] **M4-T05** — Dataset A config and samplesheet
+  - Goal: `conf/test_full.config` + `assets/samplesheet_airway.csv` (conditions and donors from ENA `sample_title` + GEO), transcriptome-only index, results labelled "no decoys".
+  - Files: `conf/test_full.config`, `assets/samplesheet_airway.csv`, `nextflow.config`
+  - Done when: `nextflow lint . && nextflow config -profile test_full,docker . > /dev/null`
+- [ ] **M4-T06** — Full Dataset A run (needs Aaron)
+  - Goal: hours-long run on the laptop; start it by hand in tmux.
+- [ ] **M4-T07** — Validation against the `airway` package
+  - Goal: `analysis/validation/airway_compare.R`: same design `~ cell + dex` on the airway counts, match Ensembl IDs without version, Spearman ρ (target written down before looking: ρ > 0.9 for baseMean > 10), Jaccard of significant sets, known genes with rank and direction. Write `docs/validation.md`.
+  - Files: `analysis/validation/`, `docs/validation.md`
+  - Done when: `grep -qi spearman docs/validation.md`
+- [ ] **M4-T08** — nf-core/rnaseq secondary check (needs Aaron)
+  - Goal: long run of nf-core/rnaseq (pinned, Salmon mode); then add the comparison to `docs/validation.md`.
+
+## M5 — Portability proof (Google Cloud)
+- [ ] **M5-T01** — PREPARE_REFERENCE subworkflow
+  - Goal: full decoy-aware reference build as a subworkflow (download, gentrome, decoys, optional SARS-CoV-2, manifest), `--salmon_index` to skip it. Test on the mini reference only.
+  - Files: `subworkflows/local/prepare_reference/`, `main.nf`
+  - Done when: `nextflow lint . && nf-test test subworkflows --profile docker`
+- [ ] **M5-T02** — Cloud and HPC profiles
+  - Goal: `conf/gcp_batch.config`, `conf/slurm.config`, `singularity` profile. Config only, no cloud calls.
+  - Files: `conf/`, `nextflow.config`
+  - Done when: `nextflow lint . && nextflow config -profile gcp_batch . > /dev/null && nextflow config -profile slurm,singularity . > /dev/null`
+- [ ] **M5-T03** — Google Cloud account, budget alert, runs (needs Aaron)
+  - Goal: full index build, Dataset A on Batch, optional Slurm-on-GCP run.
+- [ ] **M5-T04** — Cost and runtime write-up
+  - Goal: `docs/cost_and_runtime.md` from real numbers Aaron gives (laptop vs Batch vs Slurm; decoy vs no decoy). If the numbers are not in the repo yet: BLOCKED (needs Aaron).
+  - Files: `docs/cost_and_runtime.md`
+  - Done when: `test -s docs/cost_and_runtime.md`
+
+## M6 — Release v1.0.0
+- [ ] **M6-T01** — Project hygiene files
+  - Goal: `CHANGELOG.md`, `CITATIONS.md` (every tool + datasets + MSigDB terms), `.pre-commit-config.yaml`, `lineage.enabled` for showcase runs.
+  - Files: `CHANGELOG.md`, `CITATIONS.md`, `.pre-commit-config.yaml`, `nextflow.config`
+  - Done when: `test -s CHANGELOG.md && test -s CITATIONS.md && nextflow lint .`
+- [ ] **M6-T02** — Final README
+  - Goal: README in the blueprint §15 order, headline figure in `results_showcase/`, numbers only from real runs.
+  - Files: `README.md`, `results_showcase/`
+  - Done when: `grep -q "Quick start" README.md`
+- [ ] **M6-T03** — GitHub Pages report, tag v1.0.0, Zenodo DOI (needs Aaron)
+
+## M7 — Dataset B study → v1.1.0
+- [ ] **M7-T01** — Dataset B samplesheet
+  - Goal: the 36 runs (6 series × 3 infected + 3 mock) from ENA + GEO, MOI and layout checked per sample; `docs/data_inventory.md` updated. No download.
+  - Files: `assets/samplesheet_covid.csv`, `docs/data_inventory.md`
+  - Done when: `test $(tail -n +2 assets/samplesheet_covid.csv | wc -l) -eq 36`
+- [ ] **M7-T02** — VIRAL_LOAD module
+  - Goal: `bin/viral_load.py`: total SARS-CoV-2 read fraction per sample (no per-ORF numbers); viral features removed before DESeq2.
+  - Files: `bin/viral_load.py`, `modules/local/viral_load/`
+  - Done when: `nextflow lint . && nf-test test modules/local/viral_load --profile docker`
+- [ ] **M7-T03** — Interaction model and confound text
+  - Goal: per-series contrasts + `~ ace2 * infection` within A549 in `assets/contrasts_covid.yml`; the report states the ACE2/MOI/batch confound.
+  - Files: `assets/contrasts_covid.yml`, `bin/deseq2_de.R`, report template
+  - Done when: `nextflow lint . && nf-test test modules/local/deseq2 --profile docker`
+- [ ] **M7-T04** — Dataset B cloud run, report, v1.1.0 (needs Aaron)

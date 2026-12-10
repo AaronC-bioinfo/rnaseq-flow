@@ -1,0 +1,65 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(~/projects/P1_rnaseq-flow/**)",
+      "Edit(~/data/**)",
+      "Read(~/data/**)",
+
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(nextflow *)",
+      "Bash(nf-test *)",
+      "Bash(docker *)",
+      "Bash(conda *)",
+      "Bash(mamba *)",
+      "Bash(micromamba *)",
+      "Bash(python *)",
+      "Bash(python3 *)",
+      "Bash(Rscript *)",
+      "Bash(tmux *)",
+      "Bash(bash scripts/*)",
+      "Bash(bash tests/*)",
+      "Bash(curl *)",
+
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(wc *)",
+      "Bash(md5sum *)",
+      "Bash(mkdir *)",
+      "Bash(cp *)",
+      "Bash(mv *)",
+      "Bash(zcat *)",
+      "Bash(gzip *)",
+      "Bash(diff *)",
+      "Bash(sort *)",
+      "Bash(cut *)",
+      "Bash(test *)",
+      "Bash(date *)",
+
+      "mcp__claude_ai_Notion__notion-create-pages",
+      "mcp__claude_ai_Notion__notion-fetch",
+      "mcp__claude_ai_Notion__notion-search"
+    ],
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -r *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Edit(~/projects/P1_rnaseq-flow/agent/**)",
+      "Edit(~/projects/P1_rnaseq-flow/.claude/**)",
+      "Edit(~/projects/P1_rnaseq-flow/docs/AGENT_RULES.md)",
+      "Edit(~/projects/P1_rnaseq-flow/*Blueprint*.md)",
+      "Edit(~/projects/P1_rnaseq-flow/CLAUDE.md)"
+    ]
+  }
+}

@@ -22,3 +22,6 @@ results/
 
 # Claude Code instructions (local only)
 CLAUDE.md
+
+# Agent loop stop file (touch STOP to end agent/loop.sh)
+/STOP
