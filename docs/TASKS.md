@@ -36,7 +36,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: one MultiQC report from all QC files, with `assets/multiqc_config.yml` (section order, sample names).
   - Files: `modules/local/multiqc/` (main.nf, environment.yml, tests/), `assets/multiqc_config.yml`
   - Done when: `nextflow lint . && nf-test test modules/local/multiqc --profile docker`
-- [ ] **M2-T06** — INPUT_CHECK subworkflow
+- [!] **M2-T06** — INPUT_CHECK subworkflow — BLOCKED: needs Aaron: locally 'valid samplesheet gives 4 samples' fails because Nextflow prints the four view() lines with no newlines between them; the committed main.nf (69af1b3) fails the same way here, though CI passed it (run 48644880292), so the cause is the local agent environment, not the refactor
   - Goal: move the samplesheet check out of `main.nf` into `subworkflows/local/input_check`, same behaviour. The existing samplesheet tests must still pass unchanged.
   - Files: `subworkflows/local/input_check/main.nf`, `main.nf`
   - Done when: `nextflow lint . && nf-test test tests --profile docker`
