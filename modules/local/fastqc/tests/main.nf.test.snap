@@ -1,0 +1,109 @@
+{
+    "paired-end": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "SRR1039508"
+                    },
+                    [
+                        "SRR1039508_R1_fastqc.html",
+                        "SRR1039508_R2_fastqc.html"
+                    ]
+                ]
+            ],
+            [
+                [
+                    {
+                        "id": "SRR1039508"
+                    },
+                    [
+                        "SRR1039508_R1_fastqc.zip",
+                        "SRR1039508_R2_fastqc.zip"
+                    ]
+                ]
+            ],
+            [
+                [
+                    "FASTQC",
+                    "fastqc",
+                    "0.12.1"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T14:34:35.844557896",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "paired-end - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            "SRR1039508_R1_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_R2_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "1": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            "SRR1039508_R1_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_R2_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "2": [
+                    [
+                        "FASTQC",
+                        "fastqc",
+                        "0.12.1"
+                    ]
+                ],
+                "html": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            "SRR1039508_R1_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_R2_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ],
+                "versions_fastqc": [
+                    [
+                        "FASTQC",
+                        "fastqc",
+                        "0.12.1"
+                    ]
+                ],
+                "zip": [
+                    [
+                        {
+                            "id": "SRR1039508"
+                        },
+                        [
+                            "SRR1039508_R1_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_R2_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T14:34:39.918343839",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
