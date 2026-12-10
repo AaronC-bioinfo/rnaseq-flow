@@ -1,0 +1,82 @@
+{
+    "mini reference - stub": {
+        "content": [
+            {
+                "0": [
+                    [
+                        "info.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "1": [
+                    "decoys.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "2": [
+                    [
+                        "SALMON_INDEX",
+                        "salmon",
+                        "2.12.0"
+                    ]
+                ],
+                "decoys": [
+                    "decoys.txt:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "index": [
+                    [
+                        "info.json:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "versions_salmon": [
+                    [
+                        "SALMON_INDEX",
+                        "salmon",
+                        "2.12.0"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T15:35:28.537245745",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "mini reference - decoy-aware": {
+        "content": [
+            [
+                "duplicate_clusters.tsv",
+                "index.ctab",
+                "index.ectab",
+                "index.refinfo",
+                "index.ssi",
+                "index.ssi.mphf",
+                "info.json",
+                "refseq.bin",
+                "refseq_offsets.json"
+            ],
+            {
+                "k": 31,
+                "num_refs": 15187,
+                "num_decoys": 1,
+                "first_decoy_index": 15186,
+                "keep_duplicates": false,
+                "salmon_version": "2.12.0"
+            },
+            10,
+            [
+                "chr22_30000001_35000000"
+            ],
+            [
+                [
+                    "SALMON_INDEX",
+                    "salmon",
+                    "2.12.0"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T15:35:59.776868627",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

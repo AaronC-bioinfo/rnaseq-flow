@@ -24,7 +24,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: `conf/base.config` with the four labels from the blueprint (§6), retry on exit 137/140/143 with memory growing per attempt, and `process.resourceLimits` capped at what this 16 GB laptop can give (so `process_high` does not crash the local executor). Give FASTQC `process_low` and FASTP `process_medium`.
   - Files: `conf/base.config`, `nextflow.config`, `modules/local/fastqc/main.nf`, `modules/local/fastp/main.nf`
   - Done when: `nextflow lint . && nf-test test modules --profile docker`
-- [ ] **M2-T03** — SALMON_INDEX module
+- [x] **M2-T03** — SALMON_INDEX module (after 017d4da)
   - Goal: build a decoy-aware index from a transcripts FASTA + genome FASTA (gentrome, `decoys.txt`, `-k 31`). Pin the Salmon version (open question from P1-09). Test on `tests/data/ref/`.
   - Files: `modules/local/salmon/index/` (main.nf, environment.yml, tests/)
   - Done when: `nextflow lint . && nf-test test modules/local/salmon/index --profile docker`
