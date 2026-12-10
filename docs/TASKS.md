@@ -32,7 +32,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: `--libType A --validateMappings --gcBias --seqBias`; outputs the quant folder (`quant.sf`, `lib_format_counts.json`, `meta_info.json`). The test builds the index in a `setup` block. Snapshot only stable things (file names, detected library type, row count), since quant values can shift with threads.
   - Files: `modules/local/salmon/quant/` (main.nf, environment.yml, tests/)
   - Done when: `nextflow lint . && nf-test test modules/local/salmon/quant --profile docker`
-- [ ] **M2-T05** — MULTIQC module
+- [x] **M2-T05** — MULTIQC module (after b68b5e6)
   - Goal: one MultiQC report from all QC files, with `assets/multiqc_config.yml` (section order, sample names).
   - Files: `modules/local/multiqc/` (main.nf, environment.yml, tests/), `assets/multiqc_config.yml`
   - Done when: `nextflow lint . && nf-test test modules/local/multiqc --profile docker`

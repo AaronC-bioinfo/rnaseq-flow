@@ -1,0 +1,45 @@
+# MultiQC settings for rnaseq-flow.
+# Passed to the MULTIQC process with --config. Docs: https://docs.seqera.io/multiqc
+
+title: "rnaseq-flow QC report"
+subtitle: "Bulk RNA-seq: FastQC, fastp, Salmon"
+intro_text: "Quality control for every sample, in pipeline order: raw reads, trimming, trimmed reads, quantification."
+
+# Do not print local paths or the run time into the report:
+# the report stays the same wherever and whenever it is made.
+show_analysis_paths: false
+show_analysis_time: false
+
+# Section order = pipeline order. FastQC runs twice (before and after fastp),
+# so it is listed twice and each copy picks its own files:
+#   raw reads give  <name>_fastqc.zip, trimmed reads give <name>.fastp_fastqc.zip.
+module_order:
+  - fastqc:
+      name: "FastQC (raw)"
+      anchor: "fastqc_raw"
+      info: "Read quality before trimming."
+      path_filters_exclude:
+        - "*.fastp_fastqc.zip"
+  - fastp:
+      name: "fastp"
+      info: "Adapter and quality trimming."
+  - fastqc:
+      name: "FastQC (trimmed)"
+      anchor: "fastqc_trimmed"
+      info: "Read quality after fastp."
+      path_filters:
+        - "*.fastp_fastqc.zip"
+  - salmon:
+      name: "Salmon"
+      info: "Transcript quantification: mapping rate and fragment lengths."
+
+# Sample names: strip tool suffixes so every tool shows the same sample ID.
+#   SRR1039508.fastp.json          -> SRR1039508          (fastp)
+#   SRR1039508_1.fastp.fastq.gz    -> SRR1039508_1        (FastQC, trimmed)
+#   SRR1039508_R1.fastq.gz         -> SRR1039508_R1       (FastQC, raw)
+# Salmon takes the sample name from its output folder (SRR1039508).
+extra_fn_clean_exts:
+  - ".fastp"
+
+# Write the data tables as tab-separated text (easy to read in tests and scripts).
+data_format: "tsv"

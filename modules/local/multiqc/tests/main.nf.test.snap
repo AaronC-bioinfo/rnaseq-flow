@@ -1,0 +1,129 @@
+{
+    "fastqc + fastp + salmon - one report": {
+        "content": [
+            [
+                "fastp-insert-size-plot.txt",
+                "fastp-seq-content-gc-plot_Read_1_After_filtering.txt",
+                "fastp-seq-content-gc-plot_Read_1_Before_filtering.txt",
+                "fastp-seq-content-gc-plot_Read_2_After_filtering.txt",
+                "fastp-seq-content-gc-plot_Read_2_Before_filtering.txt",
+                "fastp-seq-content-n-plot_Read_1_After_filtering.txt",
+                "fastp-seq-content-n-plot_Read_1_Before_filtering.txt",
+                "fastp-seq-content-n-plot_Read_2_After_filtering.txt",
+                "fastp-seq-content-n-plot_Read_2_Before_filtering.txt",
+                "fastp-seq-quality-plot_Read_1_After_filtering.txt",
+                "fastp-seq-quality-plot_Read_1_Before_filtering.txt",
+                "fastp-seq-quality-plot_Read_2_After_filtering.txt",
+                "fastp-seq-quality-plot_Read_2_Before_filtering.txt",
+                "fastp_filtered_reads_plot.txt",
+                "fastqc_raw-status-check-heatmap.txt",
+                "fastqc_raw_adapter_content_plot.txt",
+                "fastqc_raw_per_base_n_content_plot.txt",
+                "fastqc_raw_per_base_sequence_quality_plot.txt",
+                "fastqc_raw_per_sequence_gc_content_plot_Counts.txt",
+                "fastqc_raw_per_sequence_gc_content_plot_Percentages.txt",
+                "fastqc_raw_per_sequence_quality_scores_plot.txt",
+                "fastqc_raw_sequence_counts_plot.txt",
+                "fastqc_raw_sequence_duplication_levels_plot.txt",
+                "fastqc_sequence_length_distribution_plot.txt",
+                "fastqc_trimmed-status-check-heatmap.txt",
+                "fastqc_trimmed_adapter_content_plot.txt",
+                "fastqc_trimmed_per_base_n_content_plot.txt",
+                "fastqc_trimmed_per_base_sequence_quality_plot.txt",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Counts.txt",
+                "fastqc_trimmed_per_sequence_gc_content_plot_Percentages.txt",
+                "fastqc_trimmed_per_sequence_quality_scores_plot.txt",
+                "fastqc_trimmed_sequence_counts_plot.txt",
+                "fastqc_trimmed_sequence_duplication_levels_plot.txt",
+                "llms-full.txt",
+                "multiqc.log",
+                "multiqc.parquet",
+                "multiqc_citations.txt",
+                "multiqc_data.json",
+                "multiqc_fastp.txt",
+                "multiqc_fastqc_fastqc_raw.txt",
+                "multiqc_fastqc_fastqc_trimmed.txt",
+                "multiqc_general_stats.txt",
+                "multiqc_salmon.txt",
+                "multiqc_software_versions.txt",
+                "multiqc_sources.txt",
+                "salmon_plot.txt"
+            ],
+            {
+                "fastqc_raw": [
+                    "SRR1039508_R1",
+                    "SRR1039508_R2"
+                ],
+                "fastp": [
+                    "SRR1039508"
+                ],
+                "fastqc_trimmed": [
+                    "SRR1039508_1",
+                    "SRR1039508_2"
+                ],
+                "salmon": [
+                    "SRR1039508"
+                ]
+            },
+            [
+                "fastqc_raw",
+                "fastp",
+                "fastqc_trimmed",
+                "salmon"
+            ],
+            [
+                [
+                    "MULTIQC",
+                    "multiqc",
+                    "1.35"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T15:51:16.178509971",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "stub": {
+        "content": [
+            {
+                "0": [
+                    "multiqc_report.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "1": [
+                    [
+                        "multiqc.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "2": [
+                    [
+                        "MULTIQC",
+                        "multiqc",
+                        "1.35"
+                    ]
+                ],
+                "data": [
+                    [
+                        "multiqc.log:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    ]
+                ],
+                "report": [
+                    "multiqc_report.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "versions_multiqc": [
+                    [
+                        "MULTIQC",
+                        "multiqc",
+                        "1.35"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T15:49:55.226229695",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

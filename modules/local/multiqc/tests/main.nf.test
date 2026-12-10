@@ -1,0 +1,155 @@
+// nf-test starts Nextflow inside .nf-test/tests/<hash>/, so every input path is built
+// from projectDir (the project root, where nf-test.config lives) and checked to exist.
+
+nextflow_process {
+
+    name "Test Process MULTIQC"
+    script "../main.nf"
+    process "MULTIQC"
+
+    tag "modules"
+    tag "multiqc"
+
+    // Make real QC files for one sample with the real upstream modules, in pipeline
+    // order: FastQC on raw reads, fastp, FastQC on trimmed reads, Salmon index + quant.
+    setup {
+        run("FASTQC") {
+            script "../../fastqc/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'SRR1039508' ],
+                    [
+                        file("${projectDir}/tests/data/SRR1039508_R1.fastq.gz", checkIfExists: true),
+                        file("${projectDir}/tests/data/SRR1039508_R2.fastq.gz", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+        run("FASTP") {
+            script "../../fastp/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'SRR1039508' ],
+                    [
+                        file("${projectDir}/tests/data/SRR1039508_R1.fastq.gz", checkIfExists: true),
+                        file("${projectDir}/tests/data/SRR1039508_R2.fastq.gz", checkIfExists: true)
+                    ]
+                ]
+                """
+            }
+        }
+        // Same FASTQC process a second time, on the trimmed reads: needs its own name.
+        run("FASTQC", alias: "FASTQC_TRIMMED") {
+            script "../../fastqc/main.nf"
+            process {
+                """
+                input[0] = FASTP.out.reads
+                """
+            }
+        }
+        run("SALMON_INDEX") {
+            script "../../salmon/index/main.nf"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = file("${projectDir}/tests/data/ref/decoy.fa.gz", checkIfExists: true)
+                """
+            }
+        }
+        run("SALMON_QUANT") {
+            script "../../salmon/quant/main.nf"
+            process {
+                """
+                input[0] = [
+                    [ id:'SRR1039508' ],
+                    [
+                        file("${projectDir}/tests/data/SRR1039508_R1.fastq.gz", checkIfExists: true),
+                        file("${projectDir}/tests/data/SRR1039508_R2.fastq.gz", checkIfExists: true)
+                    ]
+                ]
+                input[1] = SALMON_INDEX.out.index
+                """
+            }
+        }
+    }
+
+    test("fastqc + fastp + salmon - one report") {
+
+        when {
+            process {
+                """
+                input[0] = FASTQC.out.zip.map { meta, files -> files }
+                    .mix(
+                        FASTP.out.json.map { meta, f -> f },
+                        FASTQC_TRIMMED.out.zip.map { meta, files -> files },
+                        SALMON_QUANT.out.results.map { meta, d -> d }
+                    )
+                    .flatten()
+                    .collect()
+                input[1] = file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            // The report embeds a random ID and plot data with floating-point values,
+            // so no md5s: snapshot file names, sample names per section and the
+            // section order, which must not change between runs.
+            def dataDir = new File(process.out.data[0].toString())
+            def html = new File(process.out.report[0].toString()).text
+            def samples = { String name ->
+                new File(dataDir, name).readLines().drop(1).collect { it.split('\t')[0] }.sort()
+            }
+            // Each FastQC copy writes its own table: multiqc_fastqc_<anchor>.txt
+            def fastqcSamples = samples('multiqc_fastqc_fastqc_raw.txt')
+            def trimmedSamples = samples('multiqc_fastqc_fastqc_trimmed.txt')
+            def fastpSamples = samples('multiqc_fastp.txt')
+            def salmonSamples = samples('multiqc_salmon.txt')
+            // Section order in the report = order of the section anchors in the HTML.
+            def order = [ 'fastqc_raw', 'fastp', 'fastqc_trimmed', 'salmon' ]
+            def positions = order.collect { a -> html.indexOf("id=\"${a}\"") }
+            assertAll(
+                { assert process.success },
+                { assert html.contains('rnaseq-flow QC report') },
+                { assert fastqcSamples == [ 'SRR1039508_R1', 'SRR1039508_R2' ] },
+                { assert trimmedSamples == [ 'SRR1039508_1', 'SRR1039508_2' ] },
+                { assert fastpSamples == [ 'SRR1039508' ] },
+                { assert salmonSamples == [ 'SRR1039508' ] },
+                { assert positions.every { it >= 0 } },
+                { assert positions == positions.sort(false) },
+                { assert snapshot(
+                    dataDir.list().sort(),
+                    [ fastqc_raw: fastqcSamples, fastp: fastpSamples, fastqc_trimmed: trimmedSamples, salmon: salmonSamples ],
+                    order,
+                    process.out.versions_multiqc
+                ).match() }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = FASTP.out.json.map { meta, f -> f }.collect()
+                input[1] = file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            // Stub files are empty, so their md5 is always the same: snapshot everything.
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+}
