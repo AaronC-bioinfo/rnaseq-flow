@@ -57,5 +57,5 @@ jobs:
       - name: Lint Nextflow code
         run: nextflow lint .
 
-      - name: Run pipeline tests
-        run: nf-test test tests/main.nf.test
+      - name: Run nf-test (pipeline and module tests, in Docker)
+        run: nf-test test tests modules --profile docker --ci
