@@ -82,17 +82,51 @@ workflow {
         .collect()
     MULTIQC(ch_multiqc_files, file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true))
 
+    // Every module sends [ process, tool, version ] to the `versions` topic, once per task.
+    // Keep one row per process and tool, then write them as one YAML file.
+    ch_software_versions = channel.topic('versions')
+        .map { proc, tool, version -> [proc.tokenize(':').last(), tool, version.toString().trim()] }
+        .unique()
+        .collect(flat: false)
+        .map { rows -> versionsYaml(rows, workflow.nextflow.version.toString(), workflow.manifest.version) }
+        .collectFile(name: 'software_versions.yml')
+
+    // The parameters this run used, as JSON
+    ch_params_json = channel.of(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(params)))
+        .collectFile(name: 'params.json')
+
     publish:
     fastqc_raw     = FASTQC_RAW.out.html.mix(FASTQC_RAW.out.zip)
     fastp          = FASTP.out.json.mix(FASTP.out.html, FASTP.out.log)
     fastqc_trimmed = FASTQC_TRIMMED.out.html.mix(FASTQC_TRIMMED.out.zip)
     salmon_quant   = SALMON_QUANT.out.results
     multiqc        = MULTIQC.out.report.mix(MULTIQC.out.data)
+    pipeline_info  = ch_software_versions.mix(ch_params_json)
 }
 
 // A fraction (0.7) as text with one decimal ("70.0%")
 def percent(fraction) {
     return String.format('%.1f%%', (fraction * 100) as double)
+}
+
+// [ [process, tool, version], ... ] → YAML text, sorted so the file is the same on every run:
+//   FASTP:
+//     fastp: "1.0.1"
+// Versions are quoted so YAML readers keep them as text ("1.10" must not become 1.1).
+def versionsYaml(rows, nextflow_version, pipeline_version) {
+    def lines = []
+    def last_proc = null
+    rows.sort { row -> "${row[0]} ${row[1]}".toString() }.each { row ->
+        if (row[0] != last_proc) {
+            lines << "${row[0]}:".toString()
+            last_proc = row[0]
+        }
+        lines << "  ${row[1]}: \"${row[2]}\"".toString()
+    }
+    lines << 'Workflow:'
+    lines << "  Nextflow: \"${nextflow_version}\"".toString()
+    lines << "  rnaseq-flow: \"${pipeline_version}\"".toString()
+    return lines.join('\n') + '\n'
 }
 
 // Where each published channel goes, inside --outdir.
@@ -112,5 +146,10 @@ output {
     }
     multiqc {
         path 'multiqc'
+    }
+    // software_versions.yml + params.json; Nextflow writes the report, timeline,
+    // trace and DAG into the same folder itself (see nextflow.config)
+    pipeline_info {
+        path 'pipeline_info'
     }
 }

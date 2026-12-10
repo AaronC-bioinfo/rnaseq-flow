@@ -48,7 +48,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: INPUT_CHECK → FASTQC (raw) → FASTP → FASTQC (trimmed) → SALMON_INDEX → SALMON_QUANT → MULTIQC. Choose one way to publish outputs (workflow `output {}` block or `publishDir`) and write down why. Warn (not fail) if FASTP keeps < `params.min_pass_reads` (0.70) or mapping rate < `params.min_mapping_rate` (0.50).
   - Files: `main.nf`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow run . -profile test,docker --outdir results && test -f results/multiqc/multiqc_report.html`
-- [ ] **M2-T09** — Pipeline info and software versions
+- [x] **M2-T09** — Pipeline info and software versions (after 742c19e)
   - Goal: every run writes `pipeline_info/` (execution report, timeline, trace, DAG, params JSON) and a `software_versions.yml` collected from the `versions` topic.
   - Files: `nextflow.config`, `main.nf`
   - Done when: `nextflow run . -profile test,docker --outdir results && test -s results/pipeline_info/software_versions.yml`
