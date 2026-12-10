@@ -20,7 +20,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
   - Goal: `modules/local/fastp` trims paired reads with `--detect_adapter_for_pe` and quality trimming, writes trimmed reads, `--json`, `--html` and the log. Container pinned by digest (newest fastp on Bioconda). Version goes to the `versions` topic, like FASTQC.
   - Files: `modules/local/fastp/main.nf`, `environment.yml`, `tests/main.nf.test`, `tests/main.nf.test.snap`
   - Done when: `nextflow lint . && nf-test test modules/local/fastp --profile docker`
-- [ ] **M2-T02** — Resource labels and retry
+- [x] **M2-T02** — Resource labels and retry (after 5526f4a)
   - Goal: `conf/base.config` with the four labels from the blueprint (§6), retry on exit 137/140/143 with memory growing per attempt, and `process.resourceLimits` capped at what this 16 GB laptop can give (so `process_high` does not crash the local executor). Give FASTQC `process_low` and FASTP `process_medium`.
   - Files: `conf/base.config`, `nextflow.config`, `modules/local/fastqc/main.nf`, `modules/local/fastp/main.nf`
   - Done when: `nextflow lint . && nf-test test modules --profile docker`

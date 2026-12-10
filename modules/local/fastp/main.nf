@@ -1,5 +1,6 @@
 process FASTP {
     tag "${meta.id}"
+    label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
     container "quay.io/biocontainers/fastp:1.4.0--h43da1c4_0@sha256:7dcc9e128315636a3c471a82617ca7a103e823cc22d65beb28794d06c1920e1d"
