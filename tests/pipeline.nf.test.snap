@@ -65,23 +65,35 @@
                 "software_versions.yml"
             ],
             [
+                "DESEQ2_DE:",
+                "  bioconductor-apeglm: \"1.32.0\"",
+                "  bioconductor-deseq2: \"1.50.2\"",
+                "  r-base: \"4.5.3\"",
                 "FASTP:",
                 "  fastp: \"1.4.0\"",
                 "FASTQC_RAW:",
                 "  fastqc: \"0.12.1\"",
                 "FASTQC_TRIMMED:",
                 "  fastqc: \"0.12.1\"",
+                "FGSEA:",
+                "  bioconductor-fgsea: \"1.36.2\"",
+                "  r-base: \"4.5.3\"",
                 "MULTIQC:",
                 "  multiqc: \"1.35\"",
                 "SALMON_INDEX:",
                 "  salmon: \"2.12.0\"",
                 "SALMON_QUANT:",
                 "  salmon: \"2.12.0\"",
+                "TX2GENE:",
+                "  python: \"3.14.3\"",
+                "TXIMPORT:",
+                "  bioconductor-tximport: \"1.38.2\"",
+                "  r-base: \"4.5.3\"",
                 "Workflow:",
                 "  rnaseq-flow: \"0.1.0dev\""
             ]
         ],
-        "timestamp": "2026-12-10T17:15:37.099653316",
+        "timestamp": "2026-12-10T21:43:12.484672176",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

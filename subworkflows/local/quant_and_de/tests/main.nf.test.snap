@@ -1,0 +1,199 @@
+{
+    "four samples - no contrasts gives gene tables only": {
+        "content": [
+            [
+                "tx2gene.tsv:md5,434eedfd1eed6c408d3600937bcf0a7b"
+            ],
+            "gene_id\tgene_name\tSRR1039508\tSRR1039509\tSRR1039512\tSRR1039513"
+        ],
+        "timestamp": "2026-12-10T21:37:11.085218052",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "four samples - stub": {
+        "content": [
+            {
+                "0": [
+                    "tx2gene.tsv:md5,199073e3610e23d6d6417603e83395ca"
+                ],
+                "1": [
+                    "gene_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "10": [
+                    "vst_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "11": [
+                    "pca.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "12": [
+                    "pca_stub.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "13": [
+                    "sample_distances.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "14": [
+                    "sample_distances.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "15": [
+                    "deseq2_dds.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "16": [
+                    "stub.fgsea.tsv:md5,716cb303ff02530d21c31f470fcce03a"
+                ],
+                "17": [
+                    "stub.fgsea.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "18": [
+                    "fgsea_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "2": [
+                    "gene_tpm.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "3": [
+                    "gene_counts_length_scaled.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "4": [
+                    "gene_lengths.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "5": [
+                    "tximport.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "6": [
+                    "tximport_length_scaled.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "7": [
+                    "stub.deseq2_results.tsv:md5,9acf89bfd8d26c25fe1eb300c13a3121"
+                ],
+                "8": [
+                    "deseq2_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "9": [
+                    "normalized_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "counts": [
+                    "gene_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "counts_length_scaled": [
+                    "gene_counts_length_scaled.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "dds": [
+                    "deseq2_dds.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "de_results": [
+                    "stub.deseq2_results.tsv:md5,9acf89bfd8d26c25fe1eb300c13a3121"
+                ],
+                "de_summary": [
+                    "deseq2_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "fgsea_plots": [
+                    "stub.fgsea.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "fgsea_results": [
+                    "stub.fgsea.tsv:md5,716cb303ff02530d21c31f470fcce03a"
+                ],
+                "fgsea_summary": [
+                    "fgsea_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "lengths": [
+                    "gene_lengths.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "normalized_counts": [
+                    "normalized_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "pca": [
+                    "pca.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "pca_plots": [
+                    "pca_stub.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "rds": [
+                    "tximport.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "rds_length_scaled": [
+                    "tximport_length_scaled.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "sample_distances": [
+                    "sample_distances.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "sample_distances_plot": [
+                    "sample_distances.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "tpm": [
+                    "gene_tpm.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "tx2gene": [
+                    "tx2gene.tsv:md5,199073e3610e23d6d6417603e83395ca"
+                ],
+                "vst_counts": [
+                    "vst_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T21:37:26.344482527",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "four samples - dex vs untreated, donor + condition": {
+        "content": [
+            [
+                "tx2gene.tsv:md5,434eedfd1eed6c408d3600937bcf0a7b"
+            ],
+            [
+                "gene_counts.tsv",
+                "gene_tpm.tsv",
+                "gene_counts_length_scaled.tsv",
+                "gene_lengths.tsv",
+                "tximport.rds",
+                "tximport_length_scaled.rds",
+                "dex_vs_untreated.deseq2_results.tsv",
+                "deseq2_summary.tsv",
+                "normalized_counts.tsv",
+                "vst_counts.tsv",
+                "pca.tsv",
+                "sample_distances.tsv",
+                "sample_distances.png",
+                "deseq2_dds.rds",
+                "dex_vs_untreated.fgsea.tsv",
+                "dex_vs_untreated.fgsea.png",
+                "fgsea_summary.tsv"
+            ],
+            [
+                "pca_condition.png",
+                "pca_donor.png"
+            ],
+            1750,
+            [
+                "gene_id",
+                "gene_name",
+                "baseMean",
+                "log2FoldChange",
+                "lfcSE",
+                "stat",
+                "log2FoldChange_shrunk",
+                "lfcSE_shrunk",
+                "pvalue",
+                "padj"
+            ],
+            [
+                "pathway",
+                "size",
+                "ES",
+                "NES",
+                "pval",
+                "padj",
+                "log2err",
+                "leading_edge_size",
+                "leading_edge"
+            ]
+        ],
+        "timestamp": "2026-12-10T21:36:41.505784974",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

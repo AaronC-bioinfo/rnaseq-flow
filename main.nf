@@ -1,11 +1,14 @@
 #!/usr/bin/env nextflow
 
 /*
- * rnaseq-flow — entry workflow (M2: QC + quantification)
+ * rnaseq-flow — entry workflow (M2: QC + quantification, M3: genes + DE)
  *
  *   INPUT_CHECK → FASTQC (raw) → FASTP → FASTQC (trimmed)
  *                                  ↓
  *               SALMON_INDEX → SALMON_QUANT → MULTIQC
+ *                                  ↓
+ *   QUANT_AND_DE: TX2GENE → TXIMPORT → DESEQ2_DE → FGSEA
+ *                 (DESEQ2_DE and FGSEA only when --contrasts is given)
  *
  * Publishing: the workflow `output {}` block at the end of this file (not publishDir).
  * Why: every published path is written in one place, the modules stay free of
@@ -21,6 +24,7 @@ include { FASTQC as FASTQC_TRIMMED     } from './modules/local/fastqc'
 include { SALMON_INDEX                 } from './modules/local/salmon/index'
 include { SALMON_QUANT                 } from './modules/local/salmon/quant'
 include { MULTIQC                      } from './modules/local/multiqc'
+include { QUANT_AND_DE                 } from './subworkflows/local/quant_and_de'
 
 workflow {
 
@@ -89,6 +93,28 @@ workflow {
         .collect()
     MULTIQC(ch_multiqc_files, file("${projectDir}/assets/multiqc_config.yml", checkIfExists: true))
 
+    // Genes, differential expression and pathways. Without --contrasts there is
+    // nothing to compare: the contrasts channel is empty, so only the gene tables
+    // are made and DESEQ2_DE and FGSEA do not run.
+    if (!params.contrasts) {
+        log.warn("No --contrasts given: gene counts only, DESeq2 and fgsea are skipped")
+    }
+    ch_contrasts = params.contrasts
+        ? channel.value(file(params.contrasts, checkIfExists: true))
+        : channel.empty()
+    QUANT_AND_DE(
+        SALMON_QUANT.out.results,
+        file(params.transcript_fasta, checkIfExists: true),
+        file(params.input, checkIfExists: true),
+        ch_contrasts,
+        file(params.gene_sets, checkIfExists: true),
+        params.design,
+        params.alpha,
+        params.lfc_threshold,
+        params.fgsea_min_size,
+        params.fgsea_max_size
+    )
+
     // Every module sends [ process, tool, version ] to the `versions` topic, once per task.
     // Keep one row per process and tool, then write them as one YAML file.
     ch_software_versions = channel.topic('versions')
@@ -108,6 +134,28 @@ workflow {
     fastqc_trimmed = FASTQC_TRIMMED.out.html.mix(FASTQC_TRIMMED.out.zip)
     salmon_quant   = SALMON_QUANT.out.results
     multiqc        = MULTIQC.out.report.mix(MULTIQC.out.data)
+    tximport       = QUANT_AND_DE.out.tx2gene.mix(
+        QUANT_AND_DE.out.counts,
+        QUANT_AND_DE.out.tpm,
+        QUANT_AND_DE.out.counts_length_scaled,
+        QUANT_AND_DE.out.lengths,
+        QUANT_AND_DE.out.rds,
+        QUANT_AND_DE.out.rds_length_scaled
+    )
+    deseq2         = QUANT_AND_DE.out.de_results.mix(
+        QUANT_AND_DE.out.de_summary,
+        QUANT_AND_DE.out.normalized_counts,
+        QUANT_AND_DE.out.vst_counts,
+        QUANT_AND_DE.out.pca,
+        QUANT_AND_DE.out.pca_plots,
+        QUANT_AND_DE.out.sample_distances,
+        QUANT_AND_DE.out.sample_distances_plot,
+        QUANT_AND_DE.out.dds
+    )
+    fgsea          = QUANT_AND_DE.out.fgsea_results.mix(
+        QUANT_AND_DE.out.fgsea_plots,
+        QUANT_AND_DE.out.fgsea_summary
+    )
     pipeline_info  = ch_software_versions.mix(ch_params_json)
 }
 
@@ -153,6 +201,18 @@ output {
     }
     multiqc {
         path 'multiqc'
+    }
+    // tx2gene.tsv, gene counts / TPM / length-scaled counts / lengths (TSV) and the RDS files
+    tximport {
+        path 'tximport'
+    }
+    // one table per contrast, summary, normalized + VST counts, PCA, sample distances, dds
+    deseq2 {
+        path 'deseq2'
+    }
+    // one table and one plot per contrast, and a summary
+    fgsea {
+        path 'fgsea'
     }
     // software_versions.yml + params.json; Nextflow writes the report, timeline,
     // trace and DAG into the same folder itself (see nextflow.config)

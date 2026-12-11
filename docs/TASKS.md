@@ -88,7 +88,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `nextflow_schema.json` for all params; validate at start with nf-schema `validateParameters()`. Add one negative test (a bad param fails with a clear message).
   - Files: `nextflow_schema.json`, `main.nf`, `tests/`
   - Done when: `nextflow lint . && nf-test test tests --profile docker`
-- [ ] **M3-T07** — QUANT_AND_DE subworkflow
+- [x] **M3-T07** — QUANT_AND_DE subworkflow (after 39cef22)
   - Goal: `subworkflows/local/quant_and_de` (TX2GENE → TXIMPORT → DESEQ2_DE → FGSEA) wired into `main.nf`, with a `nextflow_workflow` nf-test.
   - Files: `subworkflows/local/quant_and_de/`, `main.nf`
   - Done when: `nextflow lint . && nf-test test subworkflows --profile docker`

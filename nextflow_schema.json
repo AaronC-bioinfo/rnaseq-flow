@@ -78,11 +78,82 @@
                     "fa_icon": "fas fa-percentage"
                 }
             }
+        },
+        "de_options": {
+            "title": "Differential expression options",
+            "type": "object",
+            "fa_icon": "fas fa-balance-scale",
+            "description": "DESeq2 design and contrasts. Without --contrasts only the gene tables are made.",
+            "properties": {
+                "contrasts": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.ya?ml$",
+                    "description": "Contrasts YAML: a 'contrasts' list of id, variable, target, reference.",
+                    "help_text": "Example: assets/contrasts_test.yml. log2FoldChange > 0 means higher in target than in reference.",
+                    "fa_icon": "fas fa-file-code"
+                },
+                "design": {
+                    "type": "string",
+                    "default": "~ condition",
+                    "pattern": "^~",
+                    "description": "DESeq2 design formula over samplesheet columns, e.g. '~ donor + condition'.",
+                    "fa_icon": "fas fa-project-diagram"
+                },
+                "alpha": {
+                    "type": "number",
+                    "default": 0.05,
+                    "exclusiveMinimum": 0,
+                    "maximum": 1,
+                    "description": "FDR level for BH-adjusted p-values (DESeq2) and the fgsea summary.",
+                    "fa_icon": "fas fa-percentage"
+                },
+                "lfc_threshold": {
+                    "type": "number",
+                    "default": 0,
+                    "minimum": 0,
+                    "description": "log2 fold-change threshold for the DESeq2 Wald test (0 = test for any change).",
+                    "fa_icon": "fas fa-arrows-alt-v"
+                }
+            }
+        },
+        "pathway_options": {
+            "title": "Pathway options",
+            "type": "object",
+            "fa_icon": "fas fa-sitemap",
+            "description": "Gene sets and size limits for fgsea.",
+            "properties": {
+                "gene_sets": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.gmt$",
+                    "description": "GMT file of gene sets as gene symbols. Default: the MSigDB Hallmark sets in assets/.",
+                    "fa_icon": "fas fa-file"
+                },
+                "fgsea_min_size": {
+                    "type": "integer",
+                    "default": 15,
+                    "minimum": 1,
+                    "description": "Smallest gene set to test (genes after matching to the ranked list).",
+                    "fa_icon": "fas fa-compress"
+                },
+                "fgsea_max_size": {
+                    "type": "integer",
+                    "default": 500,
+                    "minimum": 1,
+                    "description": "Largest gene set to test.",
+                    "fa_icon": "fas fa-expand"
+                }
+            }
         }
     },
     "allOf": [
         { "$ref": "#/$defs/input_output_options" },
         { "$ref": "#/$defs/reference_options" },
-        { "$ref": "#/$defs/qc_options" }
+        { "$ref": "#/$defs/qc_options" },
+        { "$ref": "#/$defs/de_options" },
+        { "$ref": "#/$defs/pathway_options" }
     ]
 }

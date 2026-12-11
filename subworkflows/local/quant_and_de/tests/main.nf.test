@@ -1,0 +1,177 @@
+// nf-test starts Nextflow inside .nf-test/tests/<hash>/, so every input path is built
+// from projectDir (the project root, where nf-test.config lives) and checked to exist.
+
+nextflow_workflow {
+
+    name "Test Subworkflow QUANT_AND_DE"
+    script "../main.nf"
+    workflow "QUANT_AND_DE"
+
+    tag "subworkflows"
+    tag "quant_and_de"
+
+    // Real inputs: build the mini index and quantify all four test samples
+    // (2 donors x untreated/dex), the same shape SALMON_QUANT gives in main.nf.
+    setup {
+        run("SALMON_INDEX") {
+            script "../../../../modules/local/salmon/index/main.nf"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = file("${projectDir}/tests/data/ref/decoy.fa.gz", checkIfExists: true)
+                """
+            }
+        }
+        run("SALMON_QUANT") {
+            script "../../../../modules/local/salmon/quant/main.nf"
+            process {
+                """
+                input[0] = channel.of('SRR1039508', 'SRR1039509', 'SRR1039512', 'SRR1039513').map { id ->
+                    [
+                        [ id: id ],
+                        [
+                            file("${projectDir}/tests/data/" + id + "_R1.fastq.gz", checkIfExists: true),
+                            file("${projectDir}/tests/data/" + id + "_R2.fastq.gz", checkIfExists: true)
+                        ]
+                    ]
+                }
+                input[1] = SALMON_INDEX.out.index
+                """
+            }
+        }
+    }
+
+    test("four samples - dex vs untreated, donor + condition") {
+
+        when {
+            workflow {
+                """
+                input[0] = SALMON_QUANT.out.results
+                input[1] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[2] = file("${projectDir}/assets/samplesheet_test.csv", checkIfExists: true)
+                input[3] = channel.value(file("${projectDir}/assets/contrasts_test.yml", checkIfExists: true))
+                input[4] = file("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt", checkIfExists: true)
+                input[5] = '~ donor + condition'
+                input[6] = 0.05
+                input[7] = 0
+                input[8] = 5
+                input[9] = 500
+                """
+            }
+        }
+
+        then {
+            // Salmon's estimates can shift a little with threads, so counts, DE stats and NES
+            // are not byte-stable: snapshot file names, headers and row counts, and check the
+            // biology and the hand-offs between the four steps here. tx2gene.tsv depends only
+            // on the FASTA headers, so its md5 is stable.
+            def read = { f -> path(f.toString()).readLines().collect { it.split('\t', -1) as List } }
+            def counts = read(workflow.out.counts[0])
+            def de = read(workflow.out.de_results[0])
+            def gsea = read(workflow.out.fgsea_results[0])
+            def num = { v -> v == 'NA' ? null : (v as double) }
+            def dcol = { name -> de[0].indexOf(name) }
+            def fkbp5 = de.find { it[1] == 'FKBP5' }
+            def samples = [ 'SRR1039508', 'SRR1039509', 'SRR1039512', 'SRR1039513' ]
+            def name = { f -> new File(f.toString()).name }
+            assertAll(
+                { assert workflow.success },
+                // TXIMPORT got all four quant folders, one column each.
+                { assert counts[0] == [ 'gene_id', 'gene_name' ] + samples },
+                // Every DE gene comes from the gene table (TXIMPORT → DESEQ2_DE hand-off).
+                { assert de.size() > 1 },
+                { assert (de.drop(1).collect { it[0] } - counts.drop(1).collect { it[0] }).isEmpty() },
+                // Known answer: FKBP5 goes up with dexamethasone and is significant.
+                { assert fkbp5 != null },
+                { assert num(fkbp5[dcol('log2FoldChange')]) > 0 },
+                { assert num(fkbp5[dcol('padj')]) < 0.05 },
+                // FGSEA ran on the DESeq2 table and tested at least one Hallmark set.
+                { assert gsea.size() > 1 },
+                { assert gsea.drop(1).every { it[0].startsWith('HALLMARK_') } },
+                { assert snapshot(
+                    workflow.out.tx2gene,
+                    [ workflow.out.counts, workflow.out.tpm, workflow.out.counts_length_scaled,
+                      workflow.out.lengths, workflow.out.rds, workflow.out.rds_length_scaled,
+                      workflow.out.de_results, workflow.out.de_summary, workflow.out.normalized_counts,
+                      workflow.out.vst_counts, workflow.out.pca, workflow.out.sample_distances,
+                      workflow.out.sample_distances_plot, workflow.out.dds,
+                      workflow.out.fgsea_results, workflow.out.fgsea_plots, workflow.out.fgsea_summary ]
+                        .collect { ch -> name(ch[0]) },
+                    workflow.out.pca_plots.flatten().collect { f -> name(f) }.sort(),
+                    counts.size() - 1,
+                    de[0],
+                    gsea[0]
+                ).match() }
+            )
+        }
+    }
+
+    test("four samples - no contrasts gives gene tables only") {
+
+        when {
+            workflow {
+                """
+                input[0] = SALMON_QUANT.out.results
+                input[1] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[2] = file("${projectDir}/assets/samplesheet_test.csv", checkIfExists: true)
+                input[3] = channel.empty()
+                input[4] = file("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt", checkIfExists: true)
+                input[5] = '~ condition'
+                input[6] = 0.05
+                input[7] = 0
+                input[8] = 15
+                input[9] = 500
+                """
+            }
+        }
+
+        then {
+            // This is what main.nf does without --contrasts: TX2GENE and TXIMPORT run,
+            // DESEQ2_DE and FGSEA wait for a contrasts file that never comes.
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.counts.size() == 1 },
+                { assert workflow.out.rds.size() == 1 },
+                { assert workflow.out.de_results.size() == 0 },
+                { assert workflow.out.fgsea_results.size() == 0 },
+                { assert workflow.trace.tasks().collect { it.name.tokenize(' ')[0].tokenize(':').last() }
+                        .findAll { it in [ 'DESEQ2_DE', 'FGSEA' ] }.isEmpty() },
+                { assert snapshot(
+                    workflow.out.tx2gene,
+                    path(workflow.out.counts[0].toString()).readLines()[0]
+                ).match() }
+            )
+        }
+    }
+
+    test("four samples - stub") {
+
+        options "-stub"
+
+        when {
+            workflow {
+                """
+                input[0] = SALMON_QUANT.out.results
+                input[1] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[2] = file("${projectDir}/assets/samplesheet_test.csv", checkIfExists: true)
+                input[3] = channel.value(file("${projectDir}/assets/contrasts_test.yml", checkIfExists: true))
+                input[4] = file("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt", checkIfExists: true)
+                input[5] = '~ donor + condition'
+                input[6] = 0.05
+                input[7] = 0
+                input[8] = 5
+                input[9] = 500
+                """
+            }
+        }
+
+        then {
+            // Stub files are fixed text or empty, so their md5 is always the same: snapshot everything.
+            assertAll(
+                { assert workflow.success },
+                { assert snapshot(workflow.out).match() }
+            )
+        }
+    }
+
+}
