@@ -64,10 +64,10 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
 ## M3 — Gene level + differential expression
 Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, including the FKBP5 known-answer check.
 
-- [!] **M3-T01** — R container — BLOCKED: needs Aaron: no existing image has DESeq2+apeglm+fgsea+msigdbr+tximport (BioContainers mulled combos only have fgsea+optparse; Seqera Containers dry-run for DESeq2 1.50.2/apeglm 1.32.0/fgsea 1.36.2/tximport 1.38.2/msigdbr 26.1.1 says cached:false), so one must be built; note msigdbr ≥24.1 downloads MSigDB data at run time (needs internet)
-  - Goal: find one existing image (BioContainers mulled or Seqera Containers) with R 4.5+, tximeta/tximport, DESeq2, apeglm, fgsea, msigdbr, ggplot2, pheatmap, yaml; pin it by digest. If none exists and one must be built: BLOCKED (needs Aaron). Check whether msigdbr needs the internet at run time and record it.
-  - Files: `modules/local/deseq2/environment.yml` (shared env notes), `docs/containers.md`
-  - Done when: `docker run --rm <image@digest> Rscript -e 'suppressMessages({library(DESeq2);library(apeglm);library(fgsea);library(msigdbr);library(tximport)})'`
+- [ ] **M3-T01** — R container and Hallmark gene sets
+  - Goal: (decided by Aaron) request a Seqera Containers build (allowed) of bioconductor-deseq2, bioconductor-apeglm, bioconductor-fgsea, bioconductor-tximport, r-yaml, r-ggplot2, r-pheatmap (no tximeta, no msigdbr). Pin the result by `@sha256` digest and record tool versions and digest in `docs/containers.md`. Gene sets: download the MSigDB Hallmark human gene-symbol GMT once and save it in `assets/` (version in the file name); note its version, source URL, md5 and licence in `docs/containers.md`. No gene-set download at run time.
+  - Files: `modules/local/deseq2/environment.yml` (shared env notes), `assets/h.all.<version>.Hs.symbols.gmt`, `docs/containers.md`
+  - Done when: `docker run --rm <image@digest> Rscript -e 'suppressMessages({library(DESeq2);library(apeglm);library(fgsea);library(tximport);library(yaml);library(ggplot2);library(pheatmap)})'` and `md5sum assets/h.all.*.gmt` matches `docs/containers.md`
 - [ ] **M3-T02** — tx2gene table
   - Goal: inspect the headers of `tests/data/ref/transcripts.fa.gz` first, then write `bin/make_tx2gene.py` (transcript → gene_id, gene_name) and a module that runs it. Record the header format in the notebook.
   - Files: `bin/make_tx2gene.py`, `modules/local/tx2gene/`
@@ -81,7 +81,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Files: `bin/deseq2_de.R`, `modules/local/deseq2/`, `assets/contrasts_test.yml`
   - Done when: `nextflow lint . && nf-test test modules/local/deseq2 --profile docker`
 - [ ] **M3-T05** — FGSEA module
-  - Goal: `bin/fgsea.R`: rank by Wald `stat`, Hallmark sets via msigdbr, fixed seed, NES/padj/leading edge table, top up/down plot per contrast.
+  - Goal: `bin/fgsea.R`: rank by Wald `stat`, Hallmark sets read from the pinned GMT in `assets/` (`fgsea::gmtPathways`, no msigdbr, no internet), fixed seed, NES/padj/leading edge table, top up/down plot per contrast.
   - Files: `bin/fgsea.R`, `modules/local/fgsea/`
   - Done when: `nextflow lint . && nf-test test modules/local/fgsea --profile docker`
 - [ ] **M3-T06** — Parameter schema
