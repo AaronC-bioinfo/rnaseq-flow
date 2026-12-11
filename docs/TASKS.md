@@ -106,7 +106,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Done when: `nextflow lint . && nf-test test tests modules subworkflows --profile docker` and the pushed CI run is green
 
 ## M4 — Dataset A full run (laptop)
-- [ ] **M4-T01** — Data inventory
+- [x] **M4-T01** — Data inventory (after 3d76d01)
   - Goal: from `data/airway_runs.tsv` (ENA file report), write `docs/data_inventory.md`: the 8 runs, read counts, FASTQ bytes, total GB. Check the numbers against a fresh ENA query.
   - Files: `docs/data_inventory.md`
   - Done when: `grep -q SRR1039521 docs/data_inventory.md`
