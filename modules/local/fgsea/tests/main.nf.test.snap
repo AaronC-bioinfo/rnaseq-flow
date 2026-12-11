@@ -1,0 +1,141 @@
+{
+    "dex vs untreated - Hallmark, min_size 5": {
+        "content": [
+            [
+                "dex_vs_untreated.fgsea.tsv",
+                "dex_vs_untreated.fgsea.png",
+                "fgsea_summary.tsv"
+            ],
+            [
+                "pathway",
+                "size",
+                "ES",
+                "NES",
+                "pval",
+                "padj",
+                "log2err",
+                "leading_edge_size",
+                "leading_edge"
+            ],
+            [
+                "contrast",
+                "gene_sets",
+                "min_size",
+                "max_size",
+                "alpha",
+                "seed",
+                "genes_ranked",
+                "genes_dropped",
+                "duplicate_names",
+                "sets_in_gmt",
+                "sets_tested",
+                "up",
+                "down"
+            ],
+            [
+                "dex_vs_untreated",
+                "h.all.v2026.2.Hs.symbols.gmt",
+                "5",
+                "500",
+                "0.05",
+                "42"
+            ],
+            [
+                [
+                    "FGSEA",
+                    "r-base",
+                    "4.5.3"
+                ]
+            ],
+            [
+                [
+                    "FGSEA",
+                    "bioconductor-fgsea",
+                    "1.36.2"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T21:06:40.258245024",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "dex vs untreated - stub": {
+        "content": [
+            {
+                "0": [
+                    "stub.fgsea.tsv:md5,716cb303ff02530d21c31f470fcce03a"
+                ],
+                "1": [
+                    "stub.fgsea.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "2": [
+                    "fgsea_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "3": [
+                    [
+                        "FGSEA",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ],
+                "4": [
+                    [
+                        "FGSEA",
+                        "bioconductor-fgsea",
+                        "1.36.2"
+                    ]
+                ],
+                "plots": [
+                    "stub.fgsea.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "results": [
+                    "stub.fgsea.tsv:md5,716cb303ff02530d21c31f470fcce03a"
+                ],
+                "summary": [
+                    "fgsea_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "versions_fgsea": [
+                    [
+                        "FGSEA",
+                        "bioconductor-fgsea",
+                        "1.36.2"
+                    ]
+                ],
+                "versions_r": [
+                    [
+                        "FGSEA",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T21:07:51.197176139",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "dex vs untreated - no set large enough": {
+        "content": [
+            [
+                "pathway\tsize\tES\tNES\tpval\tpadj\tlog2err\tleading_edge_size\tleading_edge"
+            ],
+            [
+                "dex_vs_untreated",
+                "h.all.v2026.2.Hs.symbols.gmt",
+                "15",
+                "500",
+                "0.05",
+                "42"
+            ]
+        ],
+        "timestamp": "2026-12-10T21:07:34.335981812",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

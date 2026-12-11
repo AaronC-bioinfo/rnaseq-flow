@@ -1,0 +1,194 @@
+// nf-test starts Nextflow inside .nf-test/tests/<hash>/, so every input path is built
+// from projectDir (the project root, where nf-test.config lives) and checked to exist.
+
+nextflow_process {
+
+    name "Test Process FGSEA"
+    script "../main.nf"
+    process "FGSEA"
+
+    tag "modules"
+    tag "fgsea"
+
+    // Real inputs: build the mini index, quantify all four test samples (2 donors x
+    // untreated/dex), make the tx2gene table, sum into genes with TXIMPORT and run DESEQ2_DE.
+    setup {
+        run("SALMON_INDEX") {
+            script "../../salmon/index/main.nf"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = file("${projectDir}/tests/data/ref/decoy.fa.gz", checkIfExists: true)
+                """
+            }
+        }
+        run("SALMON_QUANT") {
+            script "../../salmon/quant/main.nf"
+            process {
+                """
+                input[0] = channel.of('SRR1039508', 'SRR1039509', 'SRR1039512', 'SRR1039513').map { id ->
+                    [
+                        [ id: id ],
+                        [
+                            file("${projectDir}/tests/data/" + id + "_R1.fastq.gz", checkIfExists: true),
+                            file("${projectDir}/tests/data/" + id + "_R2.fastq.gz", checkIfExists: true)
+                        ]
+                    ]
+                }
+                input[1] = SALMON_INDEX.out.index
+                """
+            }
+        }
+        run("TX2GENE") {
+            script "../../tx2gene/main.nf"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                """
+            }
+        }
+        run("TXIMPORT") {
+            script "../../tximport/main.nf"
+            process {
+                """
+                input[0] = SALMON_QUANT.out.results.map { meta, dir -> dir }.collect()
+                input[1] = TX2GENE.out.tsv
+                """
+            }
+        }
+        run("DESEQ2_DE") {
+            script "../../deseq2/main.nf"
+            process {
+                """
+                input[0] = TXIMPORT.out.rds
+                input[1] = file("${projectDir}/assets/samplesheet_test.csv", checkIfExists: true)
+                input[2] = file("${projectDir}/assets/contrasts_test.yml", checkIfExists: true)
+                input[3] = TX2GENE.out.tsv
+                input[4] = '~ donor + condition'
+                input[5] = 0.05
+                input[6] = 0
+                """
+            }
+        }
+    }
+
+    // The mini reference has only ~440 tested genes, so no Hallmark set reaches the usual
+    // minimum of 15 genes; 5 gives about 12 sets to test.
+    test("dex vs untreated - Hallmark, min_size 5") {
+
+        when {
+            process {
+                """
+                input[0] = DESEQ2_DE.out.results
+                input[1] = file("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt", checkIfExists: true)
+                input[2] = 5
+                input[3] = 500
+                input[4] = 0.05
+                """
+            }
+        }
+
+        then {
+            // The DESeq2 stats shift a little with Salmon threads, so NES and p-values are not
+            // byte-stable: snapshot file names, headers, settings and versions, and check the
+            // table's rules here.
+            def read = { f -> path(f).readLines().collect { it.split('\t', -1) as List } }
+            def res = read(process.out.results[0])
+            def summary = read(process.out.summary[0])
+            def col = { name -> res[0].indexOf(name) }
+            def num = { v -> v == 'NA' ? null : (v as double) }
+            def hallmark = path("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt").readLines().collect { it.split('\t')[0] }
+            def rows = res.drop(1)
+            def scol = { name -> summary[0].indexOf(name) }
+            assertAll(
+                { assert process.success },
+                // At least one set tested, each a Hallmark set, once, of size 5 to 500.
+                { assert rows.size() > 0 },
+                { assert rows.every { it.size() == res[0].size() } },
+                { assert rows.collect { it[0] }.every { it in hallmark } },
+                { assert rows.collect { it[0] }.unique().size() == rows.size() },
+                { assert rows.every { (it[col('size')] as int) >= 5 && (it[col('size')] as int) <= 500 } },
+                // pval and padj are probabilities, the table is sorted by pval, and BH never
+                // makes padj smaller than pval.
+                { assert rows.every { r -> [ 'pval', 'padj' ].every { c -> num(r[col(c)]) >= 0 && num(r[col(c)]) <= 1 } } },
+                { assert rows.collect { num(it[col('pval')]) }.with { it == it.sort(false) } },
+                { assert rows.every { num(it[col('padj')]) >= num(it[col('pval')]) } },
+                // NES has the sign of ES, and the leading edge is a non-empty part of the set.
+                { assert rows.every { Math.signum(num(it[col('NES')])) == Math.signum(num(it[col('ES')])) } },
+                { assert rows.every { r -> r[col('leading_edge')].split(',').size() == (r[col('leading_edge_size')] as int) } },
+                { assert rows.every { r -> (r[col('leading_edge_size')] as int) >= 1 && (r[col('leading_edge_size')] as int) <= (r[col('size')] as int) } },
+                // The summary agrees with the table.
+                { assert summary[1][scol('sets_tested')] as int == rows.size() },
+                { assert summary[1][scol('up')] as int == rows.count { num(it[col('padj')]) < 0.05 && num(it[col('NES')]) > 0 } },
+                { assert summary[1][scol('down')] as int == rows.count { num(it[col('padj')]) < 0.05 && num(it[col('NES')]) < 0 } },
+                { assert summary[1][scol('sets_in_gmt')] as int == 50 },
+                { assert snapshot(
+                    [ process.out.results, process.out.plots, process.out.summary ]
+                        .collect { new File(it[0].toString()).name },
+                    res[0],
+                    summary[0],
+                    summary[1].take(6),
+                    process.out.versions_r,
+                    process.out.versions_fgsea
+                ).match() }
+            )
+        }
+    }
+
+    // With the usual minimum of 15 no set is big enough on the mini data: the module must
+    // still succeed and write an empty table (header only), a placeholder plot and the summary.
+    test("dex vs untreated - no set large enough") {
+
+        when {
+            process {
+                """
+                input[0] = DESEQ2_DE.out.results
+                input[1] = file("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt", checkIfExists: true)
+                input[2] = 15
+                input[3] = 500
+                input[4] = 0.05
+                """
+            }
+        }
+
+        then {
+            def summary = path(process.out.summary[0]).readLines().collect { it.split('\t', -1) as List }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.results[0]).readLines().size() == 1 },
+                { assert path(process.out.plots[0]).exists() },
+                { assert summary[1][summary[0].indexOf('sets_tested')] == '0' },
+                { assert snapshot(
+                    path(process.out.results[0]).readLines(),
+                    summary[1].take(6)
+                ).match() }
+            )
+        }
+    }
+
+    test("dex vs untreated - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = DESEQ2_DE.out.results
+                input[1] = file("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt", checkIfExists: true)
+                input[2] = 5
+                input[3] = 500
+                input[4] = 0.05
+                """
+            }
+        }
+
+        then {
+            // Stub files are fixed text or empty, so their md5 is always the same: snapshot everything.
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+}

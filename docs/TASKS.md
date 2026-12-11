@@ -80,7 +80,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `bin/deseq2_de.R`: pre-filter, `DESeq()`, `lfcShrink(type="apeglm")` for effect sizes with unshrunken p-values, BH with `alpha`, VST → PCA and sample-distance heatmap, one table per contrast (blueprint §10.7 columns). Params: `design`, `contrasts` (YAML), `alpha`, `lfc_threshold`.
   - Files: `bin/deseq2_de.R`, `modules/local/deseq2/`, `assets/contrasts_test.yml`
   - Done when: `nextflow lint . && nf-test test modules/local/deseq2 --profile docker`
-- [ ] **M3-T05** — FGSEA module
+- [x] **M3-T05** — FGSEA module (after b029cdd)
   - Goal: `bin/fgsea.R`: rank by Wald `stat`, Hallmark sets read from the pinned GMT in `assets/` (`fgsea::gmtPathways`, no msigdbr, no internet), fixed seed, NES/padj/leading edge table, top up/down plot per contrast.
   - Files: `bin/fgsea.R`, `modules/local/fgsea/`
   - Done when: `nextflow lint . && nf-test test modules/local/fgsea --profile docker`
