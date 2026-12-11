@@ -1,0 +1,8 @@
+# TXIMPORT runs in the shared R image (see modules/local/deseq2/environment.yml and
+# docs/containers.md). Only the packages it uses are listed here, at the same versions.
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - conda-forge::r-base=4.5.3
+  - bioconda::bioconductor-tximport=1.38.2

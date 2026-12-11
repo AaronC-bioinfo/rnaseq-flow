@@ -72,7 +72,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: inspect the headers of `tests/data/ref/transcripts.fa.gz` first, then write `bin/make_tx2gene.py` (transcript → gene_id, gene_name) and a module that runs it. Record the header format in the notebook.
   - Files: `bin/make_tx2gene.py`, `modules/local/tx2gene/`
   - Done when: `nextflow lint . && nf-test test modules/local/tx2gene --profile docker`
-- [ ] **M3-T03** — TXIMPORT module
+- [x] **M3-T03** — TXIMPORT module (after 684f133)
   - Goal: `bin/tximport.R` (with `--help`): gene counts (`countsFromAbundance = "no"`), gene TPM, length-scaled counts, saved as TSV + RDS.
   - Files: `bin/tximport.R`, `modules/local/tximport/`
   - Done when: `nextflow lint . && nf-test test modules/local/tximport --profile docker`

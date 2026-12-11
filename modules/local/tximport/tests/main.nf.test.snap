@@ -1,0 +1,115 @@
+{
+    "salmon quant - stub": {
+        "content": [
+            {
+                "0": [
+                    "gene_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "1": [
+                    "gene_tpm.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "2": [
+                    "gene_counts_length_scaled.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "3": [
+                    "gene_lengths.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "4": [
+                    "tximport.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "5": [
+                    "tximport_length_scaled.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "6": [
+                    [
+                        "TXIMPORT",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ],
+                "7": [
+                    [
+                        "TXIMPORT",
+                        "bioconductor-tximport",
+                        "1.38.2"
+                    ]
+                ],
+                "counts": [
+                    "gene_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "counts_length_scaled": [
+                    "gene_counts_length_scaled.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "lengths": [
+                    "gene_lengths.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "rds": [
+                    "tximport.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "rds_length_scaled": [
+                    "tximport_length_scaled.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "tpm": [
+                    "gene_tpm.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "versions_r": [
+                    [
+                        "TXIMPORT",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ],
+                "versions_tximport": [
+                    [
+                        "TXIMPORT",
+                        "bioconductor-tximport",
+                        "1.38.2"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T20:36:17.819665612",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "salmon quant - two samples": {
+        "content": [
+            [
+                "gene_counts.tsv",
+                "gene_tpm.tsv",
+                "gene_counts_length_scaled.tsv",
+                "gene_lengths.tsv",
+                "tximport.rds",
+                "tximport_length_scaled.rds"
+            ],
+            [
+                "gene_id",
+                "gene_name",
+                "SRR1039508",
+                "SRR1039509"
+            ],
+            1750,
+            [
+                [
+                    "TXIMPORT",
+                    "r-base",
+                    "4.5.3"
+                ]
+            ],
+            [
+                [
+                    "TXIMPORT",
+                    "bioconductor-tximport",
+                    "1.38.2"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T20:36:44.211574596",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
