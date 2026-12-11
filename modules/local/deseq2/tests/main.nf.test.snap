@@ -1,0 +1,197 @@
+{
+    "four samples - paired design donor + condition": {
+        "content": [
+            [
+                "dex_vs_untreated.deseq2_results.tsv",
+                "deseq2_summary.tsv",
+                "normalized_counts.tsv",
+                "vst_counts.tsv",
+                "pca.tsv",
+                "sample_distances.tsv",
+                "sample_distances.png",
+                "deseq2_dds.rds"
+            ],
+            [
+                "pca_condition.png",
+                "pca_donor.png"
+            ],
+            [
+                "gene_id",
+                "gene_name",
+                "baseMean",
+                "log2FoldChange",
+                "lfcSE",
+                "stat",
+                "log2FoldChange_shrunk",
+                "lfcSE_shrunk",
+                "pvalue",
+                "padj"
+            ],
+            [
+                "contrast",
+                "variable",
+                "target",
+                "reference",
+                "design",
+                "alpha",
+                "lfc_threshold",
+                "genes_in",
+                "genes_tested",
+                "genes_with_padj",
+                "up",
+                "down"
+            ],
+            [
+                "dex_vs_untreated",
+                "condition",
+                "dex",
+                "untreated",
+                "~donor + condition",
+                "0.05",
+                "0"
+            ],
+            [
+                "sample",
+                "donor",
+                "condition",
+                "PC1",
+                "PC2",
+                "PC1_percent_variance",
+                "PC2_percent_variance"
+            ],
+            [
+                [
+                    "DESEQ2_DE",
+                    "r-base",
+                    "4.5.3"
+                ]
+            ],
+            [
+                [
+                    "DESEQ2_DE",
+                    "bioconductor-deseq2",
+                    "1.50.2"
+                ]
+            ],
+            [
+                [
+                    "DESEQ2_DE",
+                    "bioconductor-apeglm",
+                    "1.32.0"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T20:54:06.71841698",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "four samples - stub": {
+        "content": [
+            {
+                "0": [
+                    "stub.deseq2_results.tsv:md5,9acf89bfd8d26c25fe1eb300c13a3121"
+                ],
+                "1": [
+                    "deseq2_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "10": [
+                    [
+                        "DESEQ2_DE",
+                        "bioconductor-deseq2",
+                        "1.50.2"
+                    ]
+                ],
+                "11": [
+                    [
+                        "DESEQ2_DE",
+                        "bioconductor-apeglm",
+                        "1.32.0"
+                    ]
+                ],
+                "2": [
+                    "normalized_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "3": [
+                    "vst_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "4": [
+                    "pca.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "5": [
+                    "pca_stub.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "6": [
+                    "sample_distances.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "7": [
+                    "sample_distances.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "8": [
+                    "deseq2_dds.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "9": [
+                    [
+                        "DESEQ2_DE",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ],
+                "dds": [
+                    "deseq2_dds.rds:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "normalized_counts": [
+                    "normalized_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ],
+                "pca": [
+                    "pca.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "pca_plots": [
+                    "pca_stub.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "results": [
+                    "stub.deseq2_results.tsv:md5,9acf89bfd8d26c25fe1eb300c13a3121"
+                ],
+                "sample_distances": [
+                    "sample_distances.tsv:md5,5177a58dc65c8a14dc90c69db3bf3dd2"
+                ],
+                "sample_distances_plot": [
+                    "sample_distances.png:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "summary": [
+                    "deseq2_summary.tsv:md5,2a03797e66cb76e771946fa11bc1a093"
+                ],
+                "versions_apeglm": [
+                    [
+                        "DESEQ2_DE",
+                        "bioconductor-apeglm",
+                        "1.32.0"
+                    ]
+                ],
+                "versions_deseq2": [
+                    [
+                        "DESEQ2_DE",
+                        "bioconductor-deseq2",
+                        "1.50.2"
+                    ]
+                ],
+                "versions_r": [
+                    [
+                        "DESEQ2_DE",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ],
+                "vst_counts": [
+                    "vst_counts.tsv:md5,b57bf4866aec828afff2de284f9d42c2"
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T20:54:17.877520883",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

@@ -1,0 +1,13 @@
+# Contrasts for DESEQ2_DE (bin/deseq2_de.R), used by the test profile.
+# One entry per comparison:
+#   id         name of the output table: <id>.deseq2_results.tsv (letters, digits, _ . - only)
+#   variable   a samplesheet column that is in the design formula
+#   target     the level whose change we measure (numerator of the fold change)
+#   reference  the baseline level (denominator)
+# log2FoldChange > 0 means higher in target than in reference.
+# The design is a separate setting (test profile: "~ donor + condition", paired by donor).
+contrasts:
+  - id: dex_vs_untreated
+    variable: condition
+    target: dex
+    reference: untreated

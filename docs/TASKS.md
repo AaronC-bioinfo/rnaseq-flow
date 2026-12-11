@@ -76,7 +76,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `bin/tximport.R` (with `--help`): gene counts (`countsFromAbundance = "no"`), gene TPM, length-scaled counts, saved as TSV + RDS.
   - Files: `bin/tximport.R`, `modules/local/tximport/`
   - Done when: `nextflow lint . && nf-test test modules/local/tximport --profile docker`
-- [ ] **M3-T04** — DESEQ2_DE module
+- [x] **M3-T04** — DESEQ2_DE module (after 730979e)
   - Goal: `bin/deseq2_de.R`: pre-filter, `DESeq()`, `lfcShrink(type="apeglm")` for effect sizes with unshrunken p-values, BH with `alpha`, VST → PCA and sample-distance heatmap, one table per contrast (blueprint §10.7 columns). Params: `design`, `contrasts` (YAML), `alpha`, `lfc_threshold`.
   - Files: `bin/deseq2_de.R`, `modules/local/deseq2/`, `assets/contrasts_test.yml`
   - Done when: `nextflow lint . && nf-test test modules/local/deseq2 --profile docker`
