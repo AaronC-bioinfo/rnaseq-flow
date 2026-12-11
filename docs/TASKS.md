@@ -68,7 +68,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: (decided by Aaron) request a Seqera Containers build (allowed) of bioconductor-deseq2, bioconductor-apeglm, bioconductor-fgsea, bioconductor-tximport, r-yaml, r-ggplot2, r-pheatmap (no tximeta, no msigdbr). Pin the result by `@sha256` digest and record tool versions and digest in `docs/containers.md`. Gene sets: download the MSigDB Hallmark human gene-symbol GMT once and save it in `assets/` (version in the file name); note its version, source URL, md5 and licence in `docs/containers.md`. No gene-set download at run time.
   - Files: `modules/local/deseq2/environment.yml` (shared env notes), `assets/h.all.<version>.Hs.symbols.gmt`, `docs/containers.md`
   - Done when: `docker run --rm <image@digest> Rscript -e 'suppressMessages({library(DESeq2);library(apeglm);library(fgsea);library(tximport);library(yaml);library(ggplot2);library(pheatmap)})'` and `md5sum assets/h.all.*.gmt` matches `docs/containers.md`
-- [ ] **M3-T02** — tx2gene table
+- [x] **M3-T02** — tx2gene table (after e36fcdd)
   - Goal: inspect the headers of `tests/data/ref/transcripts.fa.gz` first, then write `bin/make_tx2gene.py` (transcript → gene_id, gene_name) and a module that runs it. Record the header format in the notebook.
   - Files: `bin/make_tx2gene.py`, `modules/local/tx2gene/`
   - Done when: `nextflow lint . && nf-test test modules/local/tx2gene --profile docker`

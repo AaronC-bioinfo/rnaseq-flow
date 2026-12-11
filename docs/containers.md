@@ -10,6 +10,7 @@ The image is written in each module's `main.nf` (`container`), and the matching 
 | fastp | 1.4.0 | `FASTP` | `quay.io/biocontainers/fastp:1.4.0--h43da1c4_0@sha256:7dcc9e128315636a3c471a82617ca7a103e823cc22d65beb28794d06c1920e1d` |
 | Salmon | 2.12.0 | `SALMON_INDEX`, `SALMON_QUANT` | `quay.io/biocontainers/salmon:2.12.0--hfa8f182_0@sha256:0f5eb358716367b622cc6e090cf6bd1fbb4f119944b5cafd8027aeb8a3c986a7` |
 | MultiQC | 1.35 | `MULTIQC` | `quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2@sha256:ceace1ca5329886d92600c225d34a523020c163b1599403e44c8d895d2dfb2a2` |
+| Python | 3.14.3 | `TX2GENE` (runs `bin/make_tx2gene.py`, standard library only) | `quay.io/biocontainers/python:3.14@sha256:731ea7125be7a9aa1dcf41f02994b5768e4bf9677a25a9506b756dd015645c69` |
 
 ## R image (Seqera Containers)
 

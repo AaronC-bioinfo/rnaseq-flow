@@ -1,0 +1,52 @@
+{
+    "gencode transcripts - stub": {
+        "content": [
+            {
+                "0": [
+                    "tx2gene.tsv:md5,199073e3610e23d6d6417603e83395ca"
+                ],
+                "1": [
+                    [
+                        "TX2GENE",
+                        "python",
+                        "3.14.3"
+                    ]
+                ],
+                "tsv": [
+                    "tx2gene.tsv:md5,199073e3610e23d6d6417603e83395ca"
+                ],
+                "versions_python": [
+                    [
+                        "TX2GENE",
+                        "python",
+                        "3.14.3"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T20:26:40.493358385",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "gencode transcripts - mini reference": {
+        "content": [
+            [
+                "tx2gene.tsv:md5,434eedfd1eed6c408d3600937bcf0a7b"
+            ],
+            [
+                [
+                    "TX2GENE",
+                    "python",
+                    "3.14.3"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T20:26:35.731334754",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}
