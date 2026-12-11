@@ -92,7 +92,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `subworkflows/local/quant_and_de` (TX2GENE → TXIMPORT → DESEQ2_DE → FGSEA) wired into `main.nf`, with a `nextflow_workflow` nf-test.
   - Files: `subworkflows/local/quant_and_de/`, `main.nf`
   - Done when: `nextflow lint . && nf-test test subworkflows --profile docker`
-- [ ] **M3-T08** — Known-answer assertion
+- [x] **M3-T08** — Known-answer assertion (after ca6322d)
   - Goal: the pipeline test checks that FKBP5 has a positive log2 fold change for dex vs untreated, and that the DE table has at least one row.
   - Files: `tests/main.nf.test` (or `tests/pipeline.nf.test`)
   - Done when: `nf-test test tests --profile docker`

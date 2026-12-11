@@ -1,4 +1,5 @@
-// End-to-end test of the M2 pipeline (QC + quantification) on the `test` profile.
+// End-to-end test of the pipeline on the `test` profile: QC + quantification (M2)
+// and the FKBP5 known-answer check on the DESeq2 table (M3).
 // Run it with: nf-test test tests/pipeline.nf.test --profile docker
 //
 // Why `config` and not `profile "test"`: a profile on the nf-test command line
@@ -55,6 +56,14 @@ nextflow_pipeline {
             // does not change when CI tests another Nextflow version
             def versions = path("${outputDir}/pipeline_info/software_versions.yml").readLines()
                 .findAll { line -> !line.trim().startsWith("Nextflow:") }
+            // Known answer (M3): the DESeq2 table for dex vs untreated (assets/contrasts_test.yml)
+            // as rows of columns; row 0 is the header. FKBP5 is a textbook glucocorticoid
+            // target gene, so dexamethasone must raise it. Values are not snapshotted
+            // (they shift a little with threads), only the direction is checked.
+            def deFile = new File("${outputDir}/deseq2/dex_vs_untreated.deseq2_results.tsv")
+            def de = deFile.isFile() ? deFile.readLines().collect { line -> line.split('\t', -1) as List } : []
+            def lfcCol = de ? de[0].indexOf('log2FoldChange') : -1
+            def fkbp5 = de.drop(1).find { row -> row[1] == 'FKBP5' }
 
             assertAll(
                 { assert workflow.success },
@@ -69,6 +78,13 @@ nextflow_pipeline {
                 // gates only warn; this test makes it a hard check on the test data)
                 { assert rates.every { id, rate -> rate > 0.50 } },
                 { assert !(workflow.stdout + workflow.stderr).any { line -> line.contains("below --min_mapping_rate") } },
+                // Known answer: the DE table exists, has at least one gene row, and
+                // FKBP5 has a positive log2 fold change for dex vs untreated
+                { assert deFile.isFile() },
+                { assert de.size() > 1 },
+                { assert lfcCol >= 0 },
+                { assert fkbp5 != null },
+                { assert (fkbp5[lfcCol] as double) > 0 },
                 // Stable things only: names, detected library type, read pairs Salmon
                 // saw after fastp, versions. No md5s of reports or estimated counts,
                 // which hold dates or can shift with threads.
