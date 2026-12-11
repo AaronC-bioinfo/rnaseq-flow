@@ -11,10 +11,8 @@ permissions:
   contents: read
 
 env:
-  # Exact tool versions, and the SHA-256 of each release file.
+  # Exact nf-test version, and the SHA-256 of its release file.
   # To upgrade: change the version, download the new file, update its checksum.
-  NEXTFLOW_VERSION: "26.10.7"
-  NEXTFLOW_SHA256: "c54cd4b7be058e8954180b378a8efa6d61085bc433d7d9b06ec2cad2ad6580a6"
   NFTEST_VERSION: "0.9.5"
   NFTEST_SHA256: "b7679eb90cdc9642bfa89e9634db02ce6e699de53ad35ef0e2f4847634fc1641"
   # Plain log lines instead of a live-updating screen (easier to read in CI).
@@ -22,9 +20,26 @@ env:
 
 jobs:
   lint-and-test:
-    name: Lint and test
+    name: Lint and test (Nextflow ${{ matrix.nextflow }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
+
+    # The same job runs once per Nextflow version, side by side:
+    # - the oldest version the pipeline allows (manifest.nextflowVersion '!>=26.04.0')
+    # - the version used to build it on the laptop
+    # Each version has the SHA-256 of its release file (nextflow-<version>-dist).
+    strategy:
+      fail-fast: false # if one version fails, still finish the other
+      matrix:
+        include:
+          - nextflow: "26.04.0"
+            nextflow_sha256: "5e2b4a354b4d7634d7211b71417d61606878fb49e9b224b50ded6e2c69114870"
+          - nextflow: "26.10.7"
+            nextflow_sha256: "c54cd4b7be058e8954180b378a8efa6d61085bc433d7d9b06ec2cad2ad6580a6"
+
+    env:
+      NEXTFLOW_VERSION: ${{ matrix.nextflow }}
+      NEXTFLOW_SHA256: ${{ matrix.nextflow_sha256 }}
 
     steps:
       - name: Check out the repository
@@ -57,5 +72,5 @@ jobs:
       - name: Lint Nextflow code
         run: nextflow lint .
 
-      - name: Run nf-test (pipeline and module tests, in Docker)
-        run: nf-test test tests modules --profile docker --ci
+      - name: Run nf-test (pipeline, module and subworkflow tests, in Docker)
+        run: nf-test test tests modules subworkflows --profile docker --ci

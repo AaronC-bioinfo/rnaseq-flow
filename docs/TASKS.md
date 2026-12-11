@@ -100,7 +100,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: REPORT module (Quarto or RMarkdown, pick one and say why): design, QC summary, PCA, DE summary, volcano with known genes labelled, top pathways, software versions, command line.
   - Files: `modules/local/report/`, `assets/report.qmd` (or .Rmd)
   - Done when: `nextflow run . -profile test,docker --outdir results && test -s results/report/report.html`
-- [ ] **M3-T10** — CI matrix and honest README
+- [x] **M3-T10** — CI matrix and honest README (after 87b658b)
   - Goal: CI runs on Nextflow 26.04 (min) and 26.10.7 (each with checksum). README: the FKBP5 known-answer sentence is now true; status "M3 done". `docs/output.md` covers the new outputs.
   - Files: `.github/workflows/ci.yml`, `README.md`, `docs/output.md`
   - Done when: `nextflow lint . && nf-test test tests modules subworkflows --profile docker` and the pushed CI run is green
