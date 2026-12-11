@@ -13,6 +13,7 @@
  * The output folder is `outputDir`, set from --outdir in nextflow.config.
  */
 
+include { validateParameters           } from 'plugin/nf-schema'
 include { INPUT_CHECK                  } from './subworkflows/local/input_check'
 include { FASTQC as FASTQC_RAW         } from './modules/local/fastqc'
 include { FASTP                        } from './modules/local/fastp'
@@ -24,6 +25,12 @@ include { MULTIQC                      } from './modules/local/multiqc'
 workflow {
 
     main:
+    // Check every param against nextflow_schema.json (type, range, file exists)
+    // before anything runs. A bad value stops the run with one line per problem.
+    // input and the reference are not "required" in the schema: the checks below
+    // keep their own messages, and the samplesheet tests run without a reference.
+    validateParameters()
+
     if (!params.input) {
         error("Please give a samplesheet: --input <file.csv>")
     }

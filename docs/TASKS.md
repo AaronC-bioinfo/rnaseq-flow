@@ -84,7 +84,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `bin/fgsea.R`: rank by Wald `stat`, Hallmark sets read from the pinned GMT in `assets/` (`fgsea::gmtPathways`, no msigdbr, no internet), fixed seed, NES/padj/leading edge table, top up/down plot per contrast.
   - Files: `bin/fgsea.R`, `modules/local/fgsea/`
   - Done when: `nextflow lint . && nf-test test modules/local/fgsea --profile docker`
-- [ ] **M3-T06** — Parameter schema
+- [x] **M3-T06** — Parameter schema (after ea3a091)
   - Goal: `nextflow_schema.json` for all params; validate at start with nf-schema `validateParameters()`. Add one negative test (a bad param fails with a clear message).
   - Files: `nextflow_schema.json`, `main.nf`, `tests/`
   - Done when: `nextflow lint . && nf-test test tests --profile docker`

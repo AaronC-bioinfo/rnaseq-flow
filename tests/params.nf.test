@@ -1,0 +1,50 @@
+// Parameter validation: main.nf checks every param against nextflow_schema.json
+// (nf-schema validateParameters) before anything runs. A bad value must stop the
+// run at once with a message that names the param, its value and the rule.
+// The samplesheet is valid, so the only problem is the param under test.
+
+nextflow_pipeline {
+
+    name "main.nf: parameter validation (nextflow_schema.json)"
+    script "../main.nf"
+
+    test("min_mapping_rate above 1 fails") {
+
+        when {
+            params {
+                input = "${projectDir}/assets/samplesheet_test.csv"
+                min_mapping_rate = 1.5
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert lines.any { line -> line.contains("Validation of pipeline parameters failed") } },
+                { assert lines.any { line -> line.contains("--min_mapping_rate (1.5): 1.5 is greater than 1") } }
+            )
+        }
+    }
+
+    test("min_pass_reads that is not a number fails") {
+
+        when {
+            params {
+                input = "${projectDir}/assets/samplesheet_test.csv"
+                min_pass_reads = "lots"
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert lines.any { line -> line.contains("--min_pass_reads (lots): Value is [string] but should be [number]") } }
+            )
+        }
+    }
+
+}

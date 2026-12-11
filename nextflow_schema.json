@@ -1,0 +1,88 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/AaronC-bioinfo/rnaseq-flow/main/nextflow_schema.json",
+    "title": "AaronC-bioinfo/rnaseq-flow pipeline parameters",
+    "description": "Containerized, tested Nextflow DSL2 bulk RNA-seq pipeline",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Where the samplesheet is and where results go.",
+            "required": ["outdir"],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Samplesheet CSV: one row per sample (sample, fastq_1, fastq_2, strandedness, condition, donor).",
+                    "help_text": "Its rows are checked against assets/schema_input.json by the INPUT_CHECK subworkflow.",
+                    "fa_icon": "fas fa-file-csv"
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "default": "results",
+                    "description": "Folder for the published results and pipeline_info/.",
+                    "fa_icon": "fas fa-folder-open"
+                }
+            }
+        },
+        "reference_options": {
+            "title": "Reference options",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "FASTA files for the decoy-aware Salmon index.",
+            "properties": {
+                "transcript_fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.f(ast)?a(\\.gz)?$",
+                    "description": "Transcripts FASTA (GENCODE headers), plain or gzipped.",
+                    "fa_icon": "fas fa-file"
+                },
+                "genome_fasta": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "pattern": "^\\S+\\.f(ast)?a(\\.gz)?$",
+                    "description": "Genome FASTA, used as decoy sequences for the Salmon index; plain or gzipped.",
+                    "fa_icon": "fas fa-file"
+                }
+            }
+        },
+        "qc_options": {
+            "title": "QC options",
+            "type": "object",
+            "fa_icon": "fas fa-check-square",
+            "description": "Soft QC gates: below these the run prints a warning per sample, it does not fail.",
+            "properties": {
+                "min_pass_reads": {
+                    "type": "number",
+                    "default": 0.7,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Fraction of reads fastp must keep (0-1).",
+                    "fa_icon": "fas fa-filter"
+                },
+                "min_mapping_rate": {
+                    "type": "number",
+                    "default": 0.5,
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Fraction of reads Salmon must map (0-1).",
+                    "fa_icon": "fas fa-percentage"
+                }
+            }
+        }
+    },
+    "allOf": [
+        { "$ref": "#/$defs/input_output_options" },
+        { "$ref": "#/$defs/reference_options" },
+        { "$ref": "#/$defs/qc_options" }
+    ]
+}
