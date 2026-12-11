@@ -114,7 +114,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `scripts/fetch_dataset_a.sh`: downloads the 8 runs from ENA into `data/raw/airway/` and checks md5s. Write and dry-run only (`--dry-run` lists URLs and total size). Do not download.
   - Files: `scripts/fetch_dataset_a.sh`
   - Done when: `bash scripts/fetch_dataset_a.sh --dry-run`
-- [ ] **M4-T03** — Download Dataset A (needs Aaron)
+- [!] **M4-T03** — Download Dataset A (needs Aaron) — BLOCKED: needs Aaron: 21.72 GB download (over the 5 GB agent limit); run `bash scripts/fetch_dataset_a.sh` by hand
   - Goal: run the fetch script (more than 5 GB).
 - [ ] **M4-T04** — Laptop reference (transcriptome only)
   - Goal: `scripts/prepare_reference_laptop.sh`: GENCODE transcripts + GTF (pinned release, md5s) into `data/ref/`, plus `reference_manifest.json`. Stop and mark BLOCKED if the download is over 5 GB.
