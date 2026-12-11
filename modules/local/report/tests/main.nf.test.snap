@@ -1,0 +1,82 @@
+{
+    "dex vs untreated - stub": {
+        "content": [
+            {
+                "0": [
+                    "report.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "1": [
+                    [
+                        "REPORT",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ],
+                "2": [
+                    [
+                        "REPORT",
+                        "r-rmarkdown",
+                        "2.31"
+                    ]
+                ],
+                "html": [
+                    "report.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "versions_r": [
+                    [
+                        "REPORT",
+                        "r-base",
+                        "4.5.3"
+                    ]
+                ],
+                "versions_rmarkdown": [
+                    [
+                        "REPORT",
+                        "r-rmarkdown",
+                        "2.31"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-10T22:22:55.386868106",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "dex vs untreated - known genes labelled": {
+        "content": [
+            "report.html",
+            [
+                "Run",
+                "Design",
+                "QC summary",
+                "PCA",
+                "Differential expression",
+                "dex_vs_untreated",
+                "Top pathways",
+                "dex_vs_untreated",
+                "Software versions"
+            ],
+            [
+                [
+                    "REPORT",
+                    "r-base",
+                    "4.5.3"
+                ]
+            ],
+            [
+                [
+                    "REPORT",
+                    "r-rmarkdown",
+                    "2.31"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-10T22:21:41.746212641",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

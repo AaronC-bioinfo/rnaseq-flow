@@ -1,0 +1,7 @@
+FASTP:
+  fastp: "1.4.0"
+SALMON_QUANT:
+  salmon: "2.12.0"
+Workflow:
+  Nextflow: "26.10.7"
+  rnaseq-flow: "0.1.0dev"

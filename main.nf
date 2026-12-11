@@ -7,8 +7,8 @@
  *                                  ↓
  *               SALMON_INDEX → SALMON_QUANT → MULTIQC
  *                                  ↓
- *   QUANT_AND_DE: TX2GENE → TXIMPORT → DESEQ2_DE → FGSEA
- *                 (DESEQ2_DE and FGSEA only when --contrasts is given)
+ *   QUANT_AND_DE: TX2GENE → TXIMPORT → DESEQ2_DE → FGSEA → REPORT (HTML)
+ *                 (DESEQ2_DE, FGSEA and REPORT only when --contrasts is given)
  *
  * Publishing: the workflow `output {}` block at the end of this file (not publishDir).
  * Why: every published path is written in one place, the modules stay free of
@@ -25,6 +25,7 @@ include { SALMON_INDEX                 } from './modules/local/salmon/index'
 include { SALMON_QUANT                 } from './modules/local/salmon/quant'
 include { MULTIQC                      } from './modules/local/multiqc'
 include { QUANT_AND_DE                 } from './subworkflows/local/quant_and_de'
+include { REPORT                       } from './modules/local/report'
 
 workflow {
 
@@ -117,9 +118,50 @@ workflow {
 
     // Every module sends [ process, tool, version ] to the `versions` topic, once per task.
     // Keep one row per process and tool, then write them as one YAML file.
-    ch_software_versions = channel.topic('versions')
-        .map { proc, tool, version -> [proc.tokenize(':').last(), tool, version.toString().trim()] }
+    ch_version_rows = channel.topic('versions')
+        .map { proc, tool, version -> versionRow(proc, tool, version) }
         .unique()
+    // The report lists the versions of every other process. REPORT is not in the topic
+    // (it reads this file, so the topic would wait for it), its rows are added below.
+    ch_versions_for_report = ch_version_rows
+        .collect(flat: false)
+        .map { rows -> versionsYaml(rows, workflow.nextflow.version.toString(), workflow.manifest.version) }
+        .collectFile(name: 'software_versions_before_report.yml')
+
+    // One HTML report: design, QC, PCA, DE, volcano, pathways, versions, command line.
+    // It needs the DE and fgsea tables, so like them it runs only with --contrasts.
+    REPORT(
+        file("${projectDir}/assets/report.Rmd", checkIfExists: true),
+        file(params.input, checkIfExists: true),
+        ch_contrasts,
+        FASTP.out.json.map { _meta, f -> f }.collect(),
+        SALMON_QUANT.out.results.map { _meta, d -> d }.collect(),
+        QUANT_AND_DE.out.de_results,
+        QUANT_AND_DE.out.de_summary,
+        QUANT_AND_DE.out.pca,
+        QUANT_AND_DE.out.fgsea_results,
+        ch_versions_for_report,
+        [
+            pipeline         : workflow.manifest.name,
+            pipeline_version : workflow.manifest.version,
+            run_name         : workflow.runName,
+            start            : workflow.start.toString(),
+            nextflow_version : workflow.nextflow.version.toString(),
+            command_line     : workflow.commandLine,
+            design           : params.design,
+            alpha            : params.alpha as double,
+            lfc_threshold    : params.lfc_threshold as double,
+            min_pass_reads   : min_pass_reads,
+            min_mapping_rate : min_mapping_rate,
+            label_genes      : params.report_genes
+        ]
+    )
+
+    ch_software_versions = ch_version_rows
+        .mix(
+            REPORT.out.versions_r.map { proc, tool, version -> versionRow(proc, tool, version) },
+            REPORT.out.versions_rmarkdown.map { proc, tool, version -> versionRow(proc, tool, version) }
+        )
         .collect(flat: false)
         .map { rows -> versionsYaml(rows, workflow.nextflow.version.toString(), workflow.manifest.version) }
         .collectFile(name: 'software_versions.yml')
@@ -156,12 +198,18 @@ workflow {
         QUANT_AND_DE.out.fgsea_plots,
         QUANT_AND_DE.out.fgsea_summary
     )
+    report         = REPORT.out.html
     pipeline_info  = ch_software_versions.mix(ch_params_json)
 }
 
 // A fraction (0.7) as text with one decimal ("70.0%")
 def percent(fraction) {
     return String.format('%.1f%%', (fraction * 100) as double)
+}
+
+// [ "RNASEQ:QUANT_AND_DE:FGSEA", tool, version ] → [ "FGSEA", tool, version (trimmed text) ]
+def versionRow(proc, tool, version) {
+    return [proc.tokenize(':').last(), tool, version.toString().trim()]
 }
 
 // [ [process, tool, version], ... ] → YAML text, sorted so the file is the same on every run:
@@ -213,6 +261,10 @@ output {
     // one table and one plot per contrast, and a summary
     fgsea {
         path 'fgsea'
+    }
+    // report.html: one self-contained page (RMarkdown, assets/report.Rmd)
+    report {
+        path 'report'
     }
     // software_versions.yml + params.json; Nextflow writes the report, timeline,
     // trace and DAG into the same folder itself (see nextflow.config)

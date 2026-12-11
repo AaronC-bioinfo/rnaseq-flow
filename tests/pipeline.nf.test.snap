@@ -80,6 +80,9 @@
                 "  r-base: \"4.5.3\"",
                 "MULTIQC:",
                 "  multiqc: \"1.35\"",
+                "REPORT:",
+                "  r-base: \"4.5.3\"",
+                "  r-rmarkdown: \"2.31\"",
                 "SALMON_INDEX:",
                 "  salmon: \"2.12.0\"",
                 "SALMON_QUANT:",
@@ -93,7 +96,7 @@
                 "  rnaseq-flow: \"0.1.0dev\""
             ]
         ],
-        "timestamp": "2026-12-10T21:43:12.484672176",
+        "timestamp": "2026-12-10T22:33:56.884300207",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

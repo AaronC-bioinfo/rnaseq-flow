@@ -64,6 +64,9 @@ nextflow_pipeline {
             def de = deFile.isFile() ? deFile.readLines().collect { line -> line.split('\t', -1) as List } : []
             def lfcCol = de ? de[0].indexOf('log2FoldChange') : -1
             def fkbp5 = de.drop(1).find { row -> row[1] == 'FKBP5' }
+            // The HTML report (M3): one self-contained page; its content is checked in
+            // modules/local/report/tests, here only that the run made it.
+            def htmlReport = new File("${outputDir}/report/report.html")
 
             assertAll(
                 { assert workflow.success },
@@ -85,6 +88,9 @@ nextflow_pipeline {
                 { assert lfcCol >= 0 },
                 { assert fkbp5 != null },
                 { assert (fkbp5[lfcCol] as double) > 0 },
+                // The HTML report exists and is not empty
+                { assert htmlReport.isFile() },
+                { assert htmlReport.length() > 0 },
                 // Stable things only: names, detected library type, read pairs Salmon
                 // saw after fastp, versions. No md5s of reports or estimated counts,
                 // which hold dates or can shift with threads.

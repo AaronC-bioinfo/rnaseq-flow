@@ -96,7 +96,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: the pipeline test checks that FKBP5 has a positive log2 fold change for dex vs untreated, and that the DE table has at least one row.
   - Files: `tests/main.nf.test` (or `tests/pipeline.nf.test`)
   - Done when: `nf-test test tests --profile docker`
-- [ ] **M3-T09** — HTML report
+- [x] **M3-T09** — HTML report (after d926f9f)
   - Goal: REPORT module (Quarto or RMarkdown, pick one and say why): design, QC summary, PCA, DE summary, volcano with known genes labelled, top pathways, software versions, command line.
   - Files: `modules/local/report/`, `assets/report.qmd` (or .Rmd)
   - Done when: `nextflow run . -profile test,docker --outdir results && test -s results/report/report.html`

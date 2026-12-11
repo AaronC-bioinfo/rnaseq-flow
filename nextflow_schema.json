@@ -147,6 +147,21 @@
                     "fa_icon": "fas fa-expand"
                 }
             }
+        },
+        "report_options": {
+            "title": "Report options",
+            "type": "object",
+            "fa_icon": "fas fa-file-alt",
+            "description": "The HTML report (report/report.html), made when --contrasts is given.",
+            "properties": {
+                "report_genes": {
+                    "type": "string",
+                    "pattern": "^[^,\\s]+(,[^,\\s]+)*$",
+                    "description": "Known genes to label on each volcano plot, as comma-separated gene names, e.g. 'FKBP5,TSC22D3'.",
+                    "help_text": "Not set: the 10 genes with the smallest padj are labelled.",
+                    "fa_icon": "fas fa-tags"
+                }
+            }
         }
     },
     "allOf": [
@@ -154,6 +169,7 @@
         { "$ref": "#/$defs/reference_options" },
         { "$ref": "#/$defs/qc_options" },
         { "$ref": "#/$defs/de_options" },
-        { "$ref": "#/$defs/pathway_options" }
+        { "$ref": "#/$defs/pathway_options" },
+        { "$ref": "#/$defs/report_options" }
     ]
 }

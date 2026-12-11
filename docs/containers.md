@@ -45,6 +45,30 @@ Notes
   (`docker pull <image:tag>` then `docker inspect --format '{{index .RepoDigests 0}}' <image:tag>`),
   update `main.nf` and `environment.yml` together, and re-run the module's nf-test.
 
+## Report image (rocker, Docker Hub)
+
+`REPORT` renders `assets/report.Rmd` (RMarkdown) into one self-contained `report.html`. It needs R with rmarkdown,
+knitr, ggplot2, yaml, jsonlite **and pandoc**; the shared R image has no rmarkdown or pandoc, and the BioContainers
+`r-rmarkdown` image is from R 3.3. [rocker/verse](https://rocker-project.org/images/versioned/rstudio.html) has all of them,
+on the same R (4.5.3) as the shared R image, so no new image had to be built.
+
+Image: `docker.io/rocker/verse:4.5.3@sha256:f8aeedaef2a3fd37268ca2546b986c9e2bc219525994acf9c21f0fd5716fdcfd` (about 1.4 GB compressed)
+
+| Package | Version |
+|---|---|
+| R | 4.5.3 |
+| rmarkdown | 2.31 |
+| knitr | 1.51 |
+| ggplot2 | 4.0.3 |
+| yaml | 2.3.12 |
+| jsonlite | 2.0.0 |
+| pandoc | 3.13 |
+
+- Versions are the ones `packageVersion()` and `rmarkdown::pandoc_version()` report inside the pinned image.
+  `modules/local/report/environment.yml` lists the same versions for conda.
+- `REPORT` is the one module whose versions do not go to the `versions` topic: it reads `software_versions.yml`,
+  which is built from that topic, so `main.nf` adds its rows to the file afterwards.
+
 ## Gene sets (stored in the repo, never downloaded at run time)
 
 | File | Collection | Version | Source URL | md5 | Licence |

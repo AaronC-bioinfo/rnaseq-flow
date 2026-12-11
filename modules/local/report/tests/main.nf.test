@@ -1,0 +1,213 @@
+// nf-test starts Nextflow inside .nf-test/tests/<hash>/, so every input path is built
+// from projectDir (the project root, where nf-test.config lives) and checked to exist.
+
+// REPORT's inputs as process code, in the order of the process: template, samplesheet,
+// contrasts, fastp JSONs, Salmon quant folders, DE tables, DE summary, PCA table, fgsea
+// tables, versions, settings. labelGenes is Groovy code: a quoted list of names, or null.
+def reportInputs = { projectRoot, String labelGenes ->
+    """
+    input[0]  = file("${projectRoot}/assets/report.Rmd", checkIfExists: true)
+    input[1]  = file("${projectRoot}/assets/samplesheet_test.csv", checkIfExists: true)
+    input[2]  = file("${projectRoot}/assets/contrasts_test.yml", checkIfExists: true)
+    input[3]  = FASTP.out.json.map { meta, f -> f }.collect()
+    input[4]  = SALMON_QUANT.out.results.map { meta, d -> d }.collect()
+    input[5]  = DESEQ2_DE.out.results
+    input[6]  = DESEQ2_DE.out.summary
+    input[7]  = DESEQ2_DE.out.pca
+    input[8]  = FGSEA.out.results
+    input[9]  = file("${projectRoot}/modules/local/report/tests/software_versions.yml", checkIfExists: true)
+    input[10] = [
+        pipeline: 'AaronC-bioinfo/rnaseq-flow', pipeline_version: '0.1.0dev',
+        run_name: 'nf_test', start: '2026-01-01T00:00:00Z', nextflow_version: '26.10.7',
+        command_line: "nextflow run . -profile test,docker --outdir results",
+        design: '~ donor + condition', alpha: 0.05, lfc_threshold: 0.0,
+        min_pass_reads: 0.7, min_mapping_rate: 0.5, label_genes: ${labelGenes}
+    ]
+    """
+}
+
+nextflow_process {
+
+    name "Test Process REPORT"
+    script "../main.nf"
+    process "REPORT"
+
+    tag "modules"
+    tag "report"
+
+    // Real inputs: fastp and Salmon on all four test samples (2 donors x untreated/dex),
+    // then tx2gene, TXIMPORT, DESEQ2_DE (dex vs untreated, ~ donor + condition) and FGSEA.
+    setup {
+        run("FASTP") {
+            script "../../fastp/main.nf"
+            process {
+                """
+                input[0] = channel.of('SRR1039508', 'SRR1039509', 'SRR1039512', 'SRR1039513').map { id ->
+                    [
+                        [ id: id ],
+                        [
+                            file("${projectDir}/tests/data/" + id + "_R1.fastq.gz", checkIfExists: true),
+                            file("${projectDir}/tests/data/" + id + "_R2.fastq.gz", checkIfExists: true)
+                        ]
+                    ]
+                }
+                """
+            }
+        }
+        run("SALMON_INDEX") {
+            script "../../salmon/index/main.nf"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = file("${projectDir}/tests/data/ref/decoy.fa.gz", checkIfExists: true)
+                """
+            }
+        }
+        run("SALMON_QUANT") {
+            script "../../salmon/quant/main.nf"
+            process {
+                """
+                input[0] = FASTP.out.reads
+                input[1] = SALMON_INDEX.out.index
+                """
+            }
+        }
+        run("TX2GENE") {
+            script "../../tx2gene/main.nf"
+            process {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                """
+            }
+        }
+        run("TXIMPORT") {
+            script "../../tximport/main.nf"
+            process {
+                """
+                input[0] = SALMON_QUANT.out.results.map { meta, dir -> dir }.collect()
+                input[1] = TX2GENE.out.tsv
+                """
+            }
+        }
+        run("DESEQ2_DE") {
+            script "../../deseq2/main.nf"
+            process {
+                """
+                input[0] = TXIMPORT.out.rds
+                input[1] = file("${projectDir}/assets/samplesheet_test.csv", checkIfExists: true)
+                input[2] = file("${projectDir}/assets/contrasts_test.yml", checkIfExists: true)
+                input[3] = TX2GENE.out.tsv
+                input[4] = '~ donor + condition'
+                input[5] = 0.05
+                input[6] = 0
+                """
+            }
+        }
+        run("FGSEA") {
+            script "../../fgsea/main.nf"
+            process {
+                """
+                input[0] = DESEQ2_DE.out.results
+                input[1] = file("${projectDir}/assets/h.all.v2026.2.Hs.symbols.gmt", checkIfExists: true)
+                input[2] = 5
+                input[3] = 500
+                input[4] = 0.05
+                """
+            }
+        }
+    }
+
+    test("dex vs untreated - known genes labelled") {
+
+        when {
+            process {
+                reportInputs(projectDir, "'FKBP5,TSC22D3,DUSP1,KLF15,PER1,ZBTB16'")
+            }
+        }
+
+        then {
+            // The HTML holds plots (PNG bytes) whose pixels follow the DESeq2 numbers, which shift
+            // a little with Salmon threads: snapshot the section titles and versions, and check the
+            // content here.
+            // The page is about 1 MB, so each check reads a small value first: a failed
+            // assert then prints that value, not the whole page.
+            def html = path(process.out.html[0]).text
+            def has = { String s -> html.contains(s) }
+            def headings = (html =~ /<h[23]>([^<]+)<\/h[23]>/).collect { m -> m[1].trim() }
+            def embeddedPngs = (html =~ /data:image\/png;base64,/).count
+            def externalImages = (html =~ /<img src="(?!data:)[^"]*"/).count
+            // QC table flag column: one cell per sample, "ok" or "LOW"
+            def flagsOk = (html =~ /<td[^>]*>ok<\/td>/).count
+            def flagsLow = (html =~ /<td[^>]*>LOW<\/td>/).count
+            def samples = ['SRR1039508', 'SRR1039509', 'SRR1039512', 'SRR1039513']
+            assertAll(
+                { assert process.success },
+                // one self-contained page: PCA, volcano and pathway plots embedded, no image files
+                { assert embeddedPngs == 3 },
+                { assert externalImages == 0 },
+                // design, contrast and the settings from the input map
+                { assert has('~ donor + condition') },
+                { assert has('dex_vs_untreated') },
+                { assert has('nextflow run . -profile test,docker --outdir results') },
+                // QC table: every sample, each above the soft gates
+                { assert samples.findAll { id -> !has(id) } == [] },
+                { assert flagsOk == 4 },
+                { assert flagsLow == 0 },
+                // DE: FKBP5 is in the top-genes table, the known genes were the labels
+                { assert has('FKBP5') },
+                { assert has('the known genes given with') },
+                // pathways and the versions table, plus REPORT's own rows
+                { assert has('HALLMARK_P53_PATHWAY') },
+                { assert ['rnaseq-flow', 'r-rmarkdown', 'pandoc'].findAll { s -> !has(s) } == [] },
+                { assert snapshot(
+                    new File(process.out.html[0].toString()).name,
+                    headings,
+                    process.out.versions_r,
+                    process.out.versions_rmarkdown
+                ).match() }
+            )
+        }
+    }
+
+    // No --report_genes: the 10 genes with the smallest padj are labelled instead.
+    test("dex vs untreated - no known genes given") {
+
+        when {
+            process {
+                reportInputs(projectDir, "null")
+            }
+        }
+
+        then {
+            def html = path(process.out.html[0]).text
+            def topLabelled = html.contains('the 10 genes with the smallest padj')
+            def knownLabelled = html.contains('the known genes given with')
+            def hasFkbp5 = html.contains('FKBP5')
+            assertAll(
+                { assert process.success },
+                { assert topLabelled },
+                { assert !knownLabelled },
+                { assert hasFkbp5 }
+            )
+        }
+    }
+
+    test("dex vs untreated - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                reportInputs(projectDir, "null")
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+}

@@ -1,0 +1,230 @@
+---
+title: "rnaseq-flow report"
+output:
+  html_document:
+    toc: true
+    toc_float: false
+    self_contained: true
+    df_print: kable
+params:
+  settings: "report_params.json"
+---
+
+```{r setup, include = FALSE}
+# Rendered by the REPORT module (modules/local/report) with rmarkdown::render().
+# It reads the files the module stages in its work folder:
+#   fastp/<sample>.fastp.json      fastp summary per sample
+#   salmon/<sample>/               Salmon quant folders (aux_info/meta_info.json, lib_format_counts.json)
+#   deseq2/<id>.deseq2_results.tsv one DESeq2 table per contrast
+#   deseq2/deseq2_summary.tsv      genes up / down per contrast
+#   deseq2/pca.tsv                 PC1, PC2 per sample with the design covariates
+#   fgsea/<id>.fgsea.tsv           one fgsea table per contrast
+#   samplesheet.csv, contrasts.yml, software_versions.yml
+# and report_params.json (run settings written by the module).
+# Only base R, knitr, rmarkdown, ggplot2, yaml and jsonlite are used.
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 7, fig.height = 5, dpi = 96)
+suppressPackageStartupMessages(library(ggplot2))
+s <- jsonlite::fromJSON(params$settings)
+
+read_tsv <- function(f) read.delim(f, sep = "\t", check.names = FALSE, stringsAsFactors = FALSE,
+                                   na.strings = c("NA", ""))
+pct <- function(x) sprintf("%.1f%%", 100 * x)
+num <- function(x, digits = 3) formatC(x, digits = digits, format = "g")
+contrast_id <- function(f, suffix) sub(suffix, "", basename(f), fixed = TRUE)
+
+sheet     <- read.csv("samplesheet.csv", stringsAsFactors = FALSE, check.names = FALSE)
+contrasts <- yaml::read_yaml("contrasts.yml")$contrasts
+de_files  <- sort(Sys.glob("deseq2/*.deseq2_results.tsv"))
+gs_files  <- sort(Sys.glob("fgsea/*.fgsea.tsv"))
+label_genes <- if (is.null(s$label_genes)) character(0) else
+    trimws(strsplit(s$label_genes, ",", fixed = TRUE)[[1]])
+label_genes <- label_genes[nzchar(label_genes)]
+theme_set(theme_bw(base_size = 12))
+```
+
+## Run
+
+| | |
+|---|---|
+| Pipeline | `r s$pipeline` `r s$pipeline_version` |
+| Run name | `r s$run_name` |
+| Started | `r s$start` |
+| Nextflow | `r s$nextflow_version` |
+
+Command line:
+
+```{r command, comment = ""}
+cat(s$command_line, "\n")
+```
+
+## Design
+
+`r nrow(sheet)` samples. DESeq2 design: **`r s$design`**, FDR level (alpha) `r s$alpha`,
+log2 fold-change threshold `r s$lfc_threshold`. A positive log2 fold change means higher in the
+*target* than in the *reference*.
+
+```{r design-samples}
+keep_cols <- setdiff(names(sheet), c("fastq_1", "fastq_2"))
+knitr::kable(sheet[, keep_cols, drop = FALSE], caption = "Samples (FASTQ paths left out)")
+```
+
+```{r design-contrasts}
+ct <- do.call(rbind, lapply(contrasts, function(x) data.frame(
+    id = x$id, variable = x$variable, target = x$target, reference = x$reference)))
+knitr::kable(ct, caption = "Contrasts")
+```
+
+## QC summary
+
+Reads in and kept by fastp, and the reads Salmon saw and mapped. Rows below the soft gates
+(fastp keeps < `r pct(s$min_pass_reads)` or mapping rate < `r pct(s$min_mapping_rate)`)
+are marked **LOW**; the pipeline only warns about them. The full QC is in `multiqc/multiqc_report.html`.
+
+```{r qc}
+fastp <- do.call(rbind, lapply(sort(Sys.glob("fastp/*.fastp.json")), function(f) {
+    j <- jsonlite::fromJSON(f)$summary
+    data.frame(sample = sub(".fastp.json", "", basename(f), fixed = TRUE),
+               reads_in = j$before_filtering$total_reads,
+               reads_kept = j$after_filtering$total_reads,
+               q30_after = j$after_filtering$q30_rate)
+}))
+salmon <- do.call(rbind, lapply(sort(list.dirs("salmon", recursive = FALSE)), function(d) {
+    m <- jsonlite::fromJSON(file.path(d, "aux_info", "meta_info.json"))
+    l <- jsonlite::fromJSON(file.path(d, "lib_format_counts.json"))
+    data.frame(sample = basename(d), salmon_reads = m$num_processed,
+               mapping_rate = m$percent_mapped / 100, library_type = l$expected_format)
+}))
+qc <- merge(fastp, salmon, by = "sample", all = TRUE)
+qc$kept <- qc$reads_kept / qc$reads_in
+qc$flag <- ifelse(qc$kept < s$min_pass_reads | qc$mapping_rate < s$min_mapping_rate, "LOW", "ok")
+knitr::kable(data.frame(
+    sample = qc$sample,
+    `reads in` = format(qc$reads_in, big.mark = ","),
+    `reads kept` = format(qc$reads_kept, big.mark = ","),
+    `kept` = pct(qc$kept),
+    `Q30 after` = pct(qc$q30_after),
+    `read pairs (Salmon)` = format(qc$salmon_reads, big.mark = ","),
+    `mapping rate` = pct(qc$mapping_rate),
+    `library type` = qc$library_type,
+    flag = qc$flag,
+    check.names = FALSE), align = "lrrrrrrll",
+    caption = "fastp counts single reads (R1 + R2); Salmon counts read pairs")
+```
+
+## PCA
+
+Variance-stabilised counts (blind to the design), top 500 most variable genes.
+
+```{r pca, fig.height = 4.5}
+pca <- read_tsv("deseq2/pca.tsv")
+vars <- intersect(unique(vapply(contrasts, function(x) x$variable, "")), names(pca))
+colour_by <- if (length(vars) > 0) vars[1] else names(pca)[2]
+other <- setdiff(names(pca), c("sample", colour_by, "PC1", "PC2",
+                              "PC1_percent_variance", "PC2_percent_variance"))
+p <- ggplot(pca, aes(PC1, PC2, colour = .data[[colour_by]])) +
+    geom_point(size = 3.5) +
+    geom_text(aes(label = sample), vjust = -1.1, size = 3, show.legend = FALSE) +
+    labs(x = sprintf("PC1 (%s%% of variance)", pca$PC1_percent_variance[1]),
+         y = sprintf("PC2 (%s%% of variance)", pca$PC2_percent_variance[1])) +
+    scale_x_continuous(expand = expansion(mult = 0.2)) +
+    scale_y_continuous(expand = expansion(mult = 0.15))
+if (length(other) > 0) p <- p + aes(shape = .data[[other[1]]])
+p
+```
+
+## Differential expression
+
+```{r de-summary}
+de_sum <- read_tsv("deseq2/deseq2_summary.tsv")
+knitr::kable(de_sum[, intersect(c("contrast", "target", "reference", "genes_in", "genes_tested",
+                                  "genes_with_padj", "up", "down"), names(de_sum))],
+             caption = sprintf("Genes up and down at padj < %s", s$alpha))
+```
+
+```{r de-per-contrast, results = "asis", fig.height = 5.5}
+for (f in de_files) {
+    id <- contrast_id(f, ".deseq2_results.tsv")
+    de <- read_tsv(f)
+    cat("\n\n### ", id, "\n\n", sep = "")
+
+    # Volcano: shrunken log2FC (apeglm) against the unshrunken Wald p-value
+    de$lfc <- ifelse(is.na(de$log2FoldChange_shrunk), de$log2FoldChange, de$log2FoldChange_shrunk)
+    de$sig <- ifelse(!is.na(de$padj) & de$padj < s$alpha,
+                     ifelse(de$log2FoldChange > 0, "up", "down"), "not significant")
+    de <- de[!is.na(de$pvalue), ]
+    de$y <- -log10(pmax(de$pvalue, .Machine$double.xmin))
+    known <- de[!is.na(de$gene_name) & de$gene_name %in% label_genes, ]
+    if (nrow(known) == 0) known <- head(de[!is.na(de$padj), ], 10)
+    p <- ggplot(de, aes(lfc, y, colour = sig)) +
+        geom_point(alpha = 0.6, size = 1.4) +
+        geom_point(data = known, colour = "black", shape = 21, size = 2.6, stroke = 0.8) +
+        geom_label(data = known, aes(label = gene_name), colour = "black", size = 3,
+                   vjust = -0.4, label.size = 0.1, alpha = 0.8) +
+        scale_colour_manual(values = c(up = "#b2182b", down = "#2166ac",
+                                       `not significant` = "grey65"), name = NULL) +
+        scale_y_continuous(expand = expansion(mult = c(0.02, 0.12))) +
+        labs(title = id, x = "log2 fold change (apeglm-shrunken)", y = "-log10 p-value")
+    print(p)
+    cat("\n\nLabelled:", if (length(label_genes) > 0 && any(de$gene_name %in% label_genes))
+        "the known genes given with `--report_genes`." else "the 10 genes with the smallest padj.", "\n\n")
+
+    top <- head(de[!is.na(de$padj), ], 15)
+    print(knitr::kable(data.frame(
+        gene = top$gene_name, gene_id = top$gene_id, baseMean = round(top$baseMean, 1),
+        log2FC = round(top$log2FoldChange, 2), `log2FC shrunk` = round(top$log2FoldChange_shrunk, 2),
+        pvalue = num(top$pvalue), padj = num(top$padj), check.names = FALSE),
+        caption = paste0(id, ": top 15 genes by padj")))
+    cat("\n\n")
+}
+```
+
+## Top pathways
+
+Preranked GSEA (fgsea) on the DESeq2 Wald statistic. NES > 0: the set is shifted towards genes
+higher in the target.
+
+```{r pathways, results = "asis", fig.height = 4.5}
+for (f in gs_files) {
+    id <- contrast_id(f, ".fgsea.tsv")
+    gs <- read_tsv(f)
+    cat("\n\n### ", id, "\n\n", sep = "")
+    if (nrow(gs) == 0) {
+        cat("No gene set was large enough to test (see --fgsea_min_size).\n\n")
+        next
+    }
+    top <- head(gs[order(gs$padj, gs$pval), ], 10)
+    top$pathway <- factor(top$pathway, levels = top$pathway[order(top$NES)])
+    top$significant <- ifelse(top$padj < s$alpha, sprintf("padj < %s", s$alpha), "not significant")
+    p <- ggplot(top, aes(NES, pathway, fill = significant)) +
+        geom_col() +
+        scale_fill_manual(values = setNames(c("#d6604d", "grey70"),
+                                            c(sprintf("padj < %s", s$alpha), "not significant")),
+                          name = NULL) +
+        labs(title = id, x = "normalised enrichment score (NES)", y = NULL)
+    print(p)
+    cat("\n\n")
+    print(knitr::kable(data.frame(
+        pathway = as.character(top$pathway), size = top$size, NES = round(top$NES, 2),
+        pval = num(top$pval), padj = num(top$padj),
+        `leading edge (first 8)` = vapply(strsplit(top$leading_edge, ","), function(g)
+            paste(head(g, 8), collapse = ", "), ""),
+        check.names = FALSE),
+        caption = paste0(id, ": top 10 gene sets by padj")))
+    cat("\n\n")
+}
+```
+
+## Software versions
+
+```{r versions}
+v <- yaml::read_yaml("software_versions.yml")
+rows <- do.call(rbind, lapply(names(v), function(proc) data.frame(
+    process = proc, tool = names(v[[proc]]), version = unlist(v[[proc]], use.names = FALSE))))
+rows <- rbind(rows, data.frame(
+    process = "REPORT",
+    tool = c("r-base", "r-rmarkdown", "pandoc"),
+    version = c(as.character(getRversion()), as.character(packageVersion("rmarkdown")),
+                as.character(rmarkdown::pandoc_version()))))
+knitr::kable(rows, row.names = FALSE)
+```

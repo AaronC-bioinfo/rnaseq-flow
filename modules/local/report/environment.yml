@@ -1,0 +1,12 @@
+# REPORT renders assets/report.Rmd. The container is rocker/verse 4.5.3 (pinned by digest in
+# main.nf, see docs/containers.md); this list is the conda equivalent at the versions that image has.
+channels:
+  - conda-forge
+dependencies:
+  - conda-forge::r-base=4.5.3
+  - conda-forge::r-rmarkdown=2.31
+  - conda-forge::r-knitr=1.51
+  - conda-forge::r-ggplot2=4.0.3
+  - conda-forge::r-yaml=2.3.12
+  - conda-forge::r-jsonlite=2.0.0
+  - conda-forge::pandoc=3.13
