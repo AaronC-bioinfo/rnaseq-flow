@@ -1,0 +1,17 @@
+# Shared R environment for TXIMPORT, DESEQ2_DE, FGSEA (and REPORT if it uses R).
+# The same package list was built once by Seqera Containers (Wave, conda -> docker, linux/amd64, freeze);
+# the image and its sha256 digest are in docs/containers.md. Change a version here only together with a
+# new Seqera build and a new digest in every module that uses this image.
+# No tximeta (tximport is enough with our own tx2gene table) and no msigdbr (it downloads gene sets
+# at run time); Hallmark gene sets come from the pinned GMT in assets/.
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::bioconductor-deseq2=1.50.2
+  - bioconda::bioconductor-apeglm=1.32.0
+  - bioconda::bioconductor-fgsea=1.36.2
+  - bioconda::bioconductor-tximport=1.38.2
+  - conda-forge::r-yaml=2.3.12
+  - conda-forge::r-ggplot2=4.0.5
+  - conda-forge::r-pheatmap=1.0.13

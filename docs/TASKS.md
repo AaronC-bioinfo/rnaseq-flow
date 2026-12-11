@@ -64,7 +64,7 @@ Done when FASTQC, FASTP, SALMON_INDEX (small), SALMON_QUANT and MULTIQC run on t
 ## M3 — Gene level + differential expression
 Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, including the FKBP5 known-answer check.
 
-- [ ] **M3-T01** — R container and Hallmark gene sets
+- [x] **M3-T01** — R container and Hallmark gene sets (after 4dbc4ca)
   - Goal: (decided by Aaron) request a Seqera Containers build (allowed) of bioconductor-deseq2, bioconductor-apeglm, bioconductor-fgsea, bioconductor-tximport, r-yaml, r-ggplot2, r-pheatmap (no tximeta, no msigdbr). Pin the result by `@sha256` digest and record tool versions and digest in `docs/containers.md`. Gene sets: download the MSigDB Hallmark human gene-symbol GMT once and save it in `assets/` (version in the file name); note its version, source URL, md5 and licence in `docs/containers.md`. No gene-set download at run time.
   - Files: `modules/local/deseq2/environment.yml` (shared env notes), `assets/h.all.<version>.Hs.symbols.gmt`, `docs/containers.md`
   - Done when: `docker run --rm <image@digest> Rscript -e 'suppressMessages({library(DESeq2);library(apeglm);library(fgsea);library(tximport);library(yaml);library(ggplot2);library(pheatmap)})'` and `md5sum assets/h.all.*.gmt` matches `docs/containers.md`

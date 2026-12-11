@@ -11,10 +11,46 @@ The image is written in each module's `main.nf` (`container`), and the matching 
 | Salmon | 2.12.0 | `SALMON_INDEX`, `SALMON_QUANT` | `quay.io/biocontainers/salmon:2.12.0--hfa8f182_0@sha256:0f5eb358716367b622cc6e090cf6bd1fbb4f119944b5cafd8027aeb8a3c986a7` |
 | MultiQC | 1.35 | `MULTIQC` | `quay.io/biocontainers/multiqc:1.35--pyhdfd78af_2@sha256:ceace1ca5329886d92600c225d34a523020c163b1599403e44c8d895d2dfb2a2` |
 
+## R image (Seqera Containers)
+
+No BioContainers image has DESeq2, apeglm, fgsea and tximport together, so one image was built once by
+[Seqera Containers](https://seqera.io/containers/) (Wave, conda → docker, `linux/amd64`, `freeze: true`),
+from the package list in `modules/local/deseq2/environment.yml`. Build `bd-303a4f7245d45901_1`, 2026-12-11, 217 s, about 2.5 GB.
+It is shared by `TXIMPORT`, `DESEQ2_DE` and `FGSEA` (one image, as with Salmon: the same R and Bioconductor versions throughout).
+
+Image: `community.wave.seqera.io/library/bioconductor-deseq2_bioconductor-apeglm_bioconductor-fgsea_bioconductor-tximport_pruned:303a4f7245d45901@sha256:dad57d36113d07851506a5f07bd0bd0fbfeee1a7ef290320b52881b36bdf6a5c`
+
+| Package | Version | Channel |
+|---|---|---|
+| R | 4.5.3 | conda-forge |
+| DESeq2 | 1.50.2 | bioconda |
+| apeglm | 1.32.0 | bioconda |
+| fgsea | 1.36.2 | bioconda |
+| tximport | 1.38.2 | bioconda |
+| yaml | 2.3.12 | conda-forge |
+| ggplot2 | 4.0.5 | conda-forge |
+| pheatmap | 1.0.13 | conda-forge |
+
+- Versions are the ones `packageVersion()` reports inside the pinned image.
+- Not included on purpose: tximeta (tximport plus our own tx2gene table is enough) and msigdbr (it downloads gene sets at run time; see below).
+- To change a version: edit `environment.yml`, request a new Seqera build
+  (`curl -X POST https://wave.seqera.io/v1alpha2/container` with the package list, `"freeze":true`, `"format":"docker"`),
+  pull it, read the digest with `docker inspect --format '{{index .RepoDigests 0}}' <image:tag>`, then update this table and every module that uses it.
+
 Notes
 - `SALMON_INDEX` and `SALMON_QUANT` use the **same** image: a Salmon index must be read by the version that built it.
 - The versions in the table are the ones the tools report at run time (see `pipeline_info/software_versions.yml`, [output.md](output.md#pipeline_info)).
 - To change a tool version: pick the new BioContainers tag, look up its digest
   (`docker pull <image:tag>` then `docker inspect --format '{{index .RepoDigests 0}}' <image:tag>`),
   update `main.nf` and `environment.yml` together, and re-run the module's nf-test.
-- The R image for tximeta/DESeq2/fgsea is added in M3 (task M3-T01).
+
+## Gene sets (stored in the repo, never downloaded at run time)
+
+| File | Collection | Version | Source URL | md5 | Licence |
+|---|---|---|---|---|---|
+| `assets/h.all.v2026.2.Hs.symbols.gmt` | MSigDB Hallmark (H), human gene symbols, 50 sets | v2026.2.Hs | https://data.broadinstitute.org/gsea-msigdb/msigdb/release/2026.2.Hs/h.all.v2026.2.Hs.symbols.gmt | `c945afd59d949398471c8768fe4d41b0` | CC BY 4.0 ([MSigDB licence terms](https://www.gsea-msigdb.org/gsea/msigdb_license_terms.jsp)) |
+
+- `FGSEA` reads this file with `fgsea::gmtPathways()`. No msigdbr and no internet are needed.
+- Cite MSigDB (Liberzon et al. 2015, *Cell Systems*) when the results are used. Check the file with `md5sum assets/h.all.*.gmt`.
+- To update it: download the new `h.all.<version>.Hs.symbols.gmt` from the release folder above,
+  keep the version in the file name, update this table (version, URL, md5) and re-run the FGSEA test.
