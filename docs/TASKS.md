@@ -110,7 +110,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: from `data/airway_runs.tsv` (ENA file report), write `docs/data_inventory.md`: the 8 runs, read counts, FASTQ bytes, total GB. Check the numbers against a fresh ENA query.
   - Files: `docs/data_inventory.md`
   - Done when: `grep -q SRR1039521 docs/data_inventory.md`
-- [ ] **M4-T02** — Fetch script for Dataset A
+- [x] **M4-T02** — Fetch script for Dataset A (after 7c82b40)
   - Goal: `scripts/fetch_dataset_a.sh`: downloads the 8 runs from ENA into `data/raw/airway/` and checks md5s. Write and dry-run only (`--dry-run` lists URLs and total size). Do not download.
   - Files: `scripts/fetch_dataset_a.sh`
   - Done when: `bash scripts/fetch_dataset_a.sh --dry-run`
