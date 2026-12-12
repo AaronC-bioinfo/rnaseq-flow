@@ -43,8 +43,16 @@ workflow {
     // Samplesheet first, so a bad sheet fails with its own message.
     INPUT_CHECK(params.input)
 
-    if (!params.transcript_fasta || !params.genome_fasta) {
-        error("Please give a reference: --transcript_fasta <transcripts.fa(.gz)> --genome_fasta <genome.fa(.gz)>")
+    if (!params.transcript_fasta) {
+        error("Please give a reference: --transcript_fasta <transcripts.fa(.gz)> [--genome_fasta <genome.fa(.gz)> for decoys]")
+    }
+    // No genome = transcriptome-only Salmon index. Allowed (the laptop cannot build a
+    // full decoy-aware human index), but every result from it is labelled "no decoys".
+    def salmon_index_type = params.genome_fasta
+        ? 'decoy-aware (genome decoys)'
+        : 'transcriptome only (no decoys)'
+    if (!params.genome_fasta) {
+        log.warn("No --genome_fasta given: Salmon index is transcriptome only (no decoys); results are labelled 'no decoys'")
     }
 
     INPUT_CHECK.out.reads
@@ -55,10 +63,11 @@ workflow {
     FASTP(INPUT_CHECK.out.reads)
     FASTQC_TRIMMED(FASTP.out.reads)
 
-    // Decoy-aware index (built once), then one quantification per sample on trimmed reads
+    // Salmon index (built once; decoy-aware when a genome is given, else []),
+    // then one quantification per sample on trimmed reads
     SALMON_INDEX(
         file(params.transcript_fasta, checkIfExists: true),
-        file(params.genome_fasta, checkIfExists: true)
+        params.genome_fasta ? file(params.genome_fasta, checkIfExists: true) : []
     )
     SALMON_QUANT(FASTP.out.reads, SALMON_INDEX.out.index)
 
@@ -148,6 +157,7 @@ workflow {
             start            : workflow.start.toString(),
             nextflow_version : workflow.nextflow.version.toString(),
             command_line     : workflow.commandLine,
+            salmon_index     : salmon_index_type,
             design           : params.design,
             alpha            : params.alpha as double,
             lfc_threshold    : params.lfc_threshold as double,
@@ -166,7 +176,7 @@ workflow {
         .map { rows -> versionsYaml(rows, workflow.nextflow.version.toString(), workflow.manifest.version) }
         .collectFile(name: 'software_versions.yml')
 
-    // The parameters this run used, as JSON
+    // The parameters this run used, as JSON (genome_fasta null = "no decoys" run)
     ch_params_json = channel.of(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(params)))
         .collectFile(name: 'params.json')
 

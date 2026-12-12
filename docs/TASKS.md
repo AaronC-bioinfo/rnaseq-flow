@@ -120,7 +120,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `scripts/prepare_reference_laptop.sh`: GENCODE transcripts + GTF (pinned release, md5s) into `data/ref/`, plus `reference_manifest.json`. Stop and mark BLOCKED if the download is over 5 GB.
   - Files: `scripts/prepare_reference_laptop.sh`
   - Done when: `test -s data/ref/reference_manifest.json`
-- [ ] **M4-T05** — Dataset A config and samplesheet
+- [x] **M4-T05** — Dataset A config and samplesheet (after 5945518)
   - Goal: `conf/test_full.config` + `assets/samplesheet_airway.csv` (conditions and donors from ENA `sample_title` + GEO), transcriptome-only index, results labelled "no decoys".
   - Files: `conf/test_full.config`, `assets/samplesheet_airway.csv`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow config -profile test_full,docker . > /dev/null`

@@ -7,11 +7,11 @@ process SALMON_INDEX {
 
     input:
     path transcript_fasta
-    path genome_fasta
+    path genome_fasta   // genome FASTA used as decoys, or [] for a transcriptome-only index (no decoys)
 
     output:
     path "salmon", emit: index
-    path "decoys.txt", emit: decoys
+    path "decoys.txt", emit: decoys, optional: true   // only made when a genome is given
     tuple val("${task.process}"), val('salmon'), eval('salmon --version 2>&1 | sed "s/^salmon //"'), emit: versions_salmon, topic: versions
 
     script:
@@ -19,23 +19,34 @@ process SALMON_INDEX {
     // sshash's sort buffer (--ramLimit, GiB) defaults to 8, more than the laptop has.
     // Keep it 1 GiB under the task's memory so the rest of salmon fits too.
     def ram_limit = task.memory ? Math.max(1, task.memory.toGiga() - 1) : 4
-    def both_gz = transcript_fasta.name.endsWith('.gz') && genome_fasta.name.endsWith('.gz')
+    // Two kinds of index:
+    //  - decoy-aware (genome given): gentrome = transcripts first, genome last (salmon needs
+    //    the decoy records at the end), and decoys.txt = every genome sequence name
+    //    (header up to the first space, without '>'). Two gzip files joined with cat are
+    //    still one valid gzip file.
+    //  - transcriptome only (genome_fasta = []): the transcripts FASTA goes in as it is, no
+    //    decoys. Reads from outside the transcriptome can then be given to a similar
+    //    transcript, so results from such an index must be labelled "no decoys".
+    def with_decoys = genome_fasta ? true : false
+    def both_gz = with_decoys && transcript_fasta.name.endsWith('.gz') && genome_fasta.name.endsWith('.gz')
     def gentrome = both_gz ? 'gentrome.fa.gz' : 'gentrome.fa'
-    // Gentrome = transcripts first, genome last: salmon needs the decoy records at the end.
-    // Two gzip files joined with cat are still one valid gzip file.
-    def make_gentrome = both_gz
-        ? "cat ${transcript_fasta} ${genome_fasta} > ${gentrome}"
+    def index_input = with_decoys ? gentrome : transcript_fasta
+    def prepare = !with_decoys ? ''
+        : both_gz ? "cat ${transcript_fasta} ${genome_fasta} > ${gentrome}"
         : "zcat -f ${transcript_fasta} ${genome_fasta} > ${gentrome}"
-    // decoys.txt = every genome sequence name (header up to the first space, without '>').
+    def make_decoys = with_decoys
+        ? "zcat -f ${genome_fasta} | grep '^>' | sed -e 's/^>//' -e 's/[[:space:]].*//' > decoys.txt"
+        : ''
+    def decoys_opt = with_decoys ? '--decoys decoys.txt' : ''
     // --gencode: cut GENCODE names "ENST...|ENSG...|..." at the first '|' so quant.sf has plain ENST IDs.
     // -k 31: the default, written out because the blueprint pins it (best for reads >= 75 bp).
     """
-    zcat -f ${genome_fasta} | grep '^>' | sed -e 's/^>//' -e 's/[[:space:]].*//' > decoys.txt
-    ${make_gentrome}
+    ${make_decoys}
+    ${prepare}
 
     salmon index \\
-        --transcripts ${gentrome} \\
-        --decoys decoys.txt \\
+        --transcripts ${index_input} \\
+        ${decoys_opt} \\
         --index salmon \\
         --kmerLen 31 \\
         --gencode \\
@@ -45,9 +56,10 @@ process SALMON_INDEX {
     """
 
     stub:
+    def touch_decoys = genome_fasta ? 'touch decoys.txt' : ''
     """
     mkdir salmon
     touch salmon/info.json
-    touch decoys.txt
+    ${touch_decoys}
     """
 }

@@ -51,6 +51,7 @@ theme_set(theme_bw(base_size = 12))
 | Run name | `r s$run_name` |
 | Started | `r s$start` |
 | Nextflow | `r s$nextflow_version` |
+| Salmon index | `r if (is.null(s$salmon_index)) "not recorded" else s$salmon_index` |
 
 Command line:
 

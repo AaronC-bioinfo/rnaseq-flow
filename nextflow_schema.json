@@ -35,7 +35,7 @@
             "title": "Reference options",
             "type": "object",
             "fa_icon": "fas fa-dna",
-            "description": "FASTA files for the decoy-aware Salmon index.",
+            "description": "FASTA files for the Salmon index. With a genome the index is decoy-aware; without one it is transcriptome only (no decoys).",
             "properties": {
                 "transcript_fasta": {
                     "type": "string",
@@ -51,6 +51,7 @@
                     "exists": true,
                     "pattern": "^\\S+\\.f(ast)?a(\\.gz)?$",
                     "description": "Genome FASTA, used as decoy sequences for the Salmon index; plain or gzipped.",
+                    "help_text": "Optional. Not set: the index is built from the transcripts only and the run is labelled 'no decoys' (log warning, report).",
                     "fa_icon": "fas fa-file"
                 }
             }

@@ -40,6 +40,40 @@
             "nextflow": "26.10.7"
         }
     },
+    "mini reference - transcriptome only (no decoys)": {
+        "content": [
+            [
+                "duplicate_clusters.tsv",
+                "index.ctab",
+                "index.ectab",
+                "index.refinfo",
+                "index.ssi",
+                "index.ssi.mphf",
+                "info.json",
+                "refseq.bin",
+                "refseq_offsets.json"
+            ],
+            {
+                "k": 31,
+                "num_refs": 15186,
+                "num_decoys": 0,
+                "keep_duplicates": false,
+                "salmon_version": "2.12.0"
+            },
+            [
+                [
+                    "SALMON_INDEX",
+                    "salmon",
+                    "2.12.0"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-12T00:09:30.464186035",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
     "mini reference - decoy-aware": {
         "content": [
             [

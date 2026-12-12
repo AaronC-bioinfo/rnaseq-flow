@@ -28,6 +28,7 @@ process REPORT {
 
     script:
     // settings keys: pipeline, pipeline_version, run_name, start, nextflow_version, command_line,
+    // salmon_index ("decoy-aware ..." or "transcriptome only (no decoys)"; optional),
     // design, alpha, lfc_threshold, min_pass_reads, min_mapping_rate, label_genes (comma-separated or null)
     // One line of JSON (newlines are escaped), so the heredoc below keeps its indentation
     // and Nextflow can strip it evenly.

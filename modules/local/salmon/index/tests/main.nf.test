@@ -58,6 +58,44 @@ nextflow_process {
         }
     }
 
+    test("mini reference - transcriptome only (no decoys)") {
+
+        when {
+            process {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = []
+                """
+            }
+        }
+
+        then {
+            def index = new File(process.out.index[0].toString())
+            def info = path("${index}/info.json").json
+            def keyInfo = [
+                k              : info.k,
+                num_refs       : info.num_refs,
+                num_decoys     : info.num_decoys,
+                keep_duplicates: info.keep_duplicates,
+                salmon_version : info.salmon_version
+            ]
+            assertAll(
+                { assert process.success },
+                { assert index.isDirectory() },
+                // Same 15,195 transcripts, same 9 duplicates collapsed -> 15,186, and no decoy.
+                { assert keyInfo.num_refs == 15186 },
+                { assert keyInfo.num_decoys == 0 },
+                // No genome, so no decoys.txt.
+                { assert process.out.decoys.size() == 0 },
+                { assert snapshot(
+                    index.list().sort(),
+                    keyInfo,
+                    process.out.versions_salmon
+                ).match() }
+            )
+        }
+    }
+
     test("mini reference - stub") {
 
         options "-stub"
