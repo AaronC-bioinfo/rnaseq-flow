@@ -1,0 +1,8 @@
+# Environment for analysis/validation/airway_compare.R (not part of the pipeline).
+# Built once by Seqera Containers (Wave, conda -> docker, linux/amd64, freeze); image and digest in docs/containers.md.
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda::bioconductor-deseq2=1.50.2
+  - bioconda::bioconductor-airway=1.30.0

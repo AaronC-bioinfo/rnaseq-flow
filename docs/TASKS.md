@@ -126,7 +126,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Done when: `nextflow lint . && nextflow config -profile test_full,docker . > /dev/null`
 - [x] **M4-T06** — Full Dataset A run (needs Aaron) — done by Aaron 2026-12-12: exit 0, 39 tasks, 1h03m
   - Goal: hours-long run on the laptop; start it by hand in tmux.
-- [ ] **M4-T07** — Validation against the `airway` package
+- [x] **M4-T07** — Validation against the `airway` package (after 5b47bde)
   - Goal: `analysis/validation/airway_compare.R`: same design `~ cell + dex` on the airway counts, match Ensembl IDs without version, Spearman ρ (target written down before looking: ρ > 0.9 for baseMean > 10), Jaccard of significant sets, known genes with rank and direction. Write `docs/validation.md`.
   - Files: `analysis/validation/`, `docs/validation.md`
   - Done when: `grep -qi spearman docs/validation.md`

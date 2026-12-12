@@ -79,3 +79,18 @@ Image: `docker.io/rocker/verse:4.5.3@sha256:f8aeedaef2a3fd37268ca2546b986c9e2bc2
 - Cite MSigDB (Liberzon et al. 2015, *Cell Systems*) when the results are used. Check the file with `md5sum assets/h.all.*.gmt`.
 - To update it: download the new `h.all.<version>.Hs.symbols.gmt` from the release folder above,
   keep the version in the file name, update this table (version, URL, md5) and re-run the FGSEA test.
+
+## Validation image (Seqera Containers, not used by the pipeline)
+
+`analysis/validation/airway_compare.R` ([validation.md](validation.md)) needs DESeq2 plus the Bioconductor
+`airway` data package. The pipeline's R image has no `airway`, so a second image was built once by Seqera Containers
+(`freeze: true`, `linux/amd64`) from `analysis/validation/environment.yml`. Build `bd-fc5e92fdfa686572_1`, 2026-12-12, 261 s.
+DESeq2 is the same version as in the pipeline image.
+
+Image: `community.wave.seqera.io/library/bioconductor-deseq2_bioconductor-airway:fc5e92fdfa686572@sha256:8f3cddd1516867e4ca11fb360d5c2aeca7fd939c66ffeba490c6b0fd69bfc4b8`
+
+| Package | Version | Channel |
+|---|---|---|
+| R | 4.5.3 | conda-forge |
+| DESeq2 | 1.50.2 | bioconda |
+| airway | 1.30.0 | bioconda |
