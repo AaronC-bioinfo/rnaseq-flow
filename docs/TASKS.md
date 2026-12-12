@@ -124,7 +124,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `conf/test_full.config` + `assets/samplesheet_airway.csv` (conditions and donors from ENA `sample_title` + GEO), transcriptome-only index, results labelled "no decoys".
   - Files: `conf/test_full.config`, `assets/samplesheet_airway.csv`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow config -profile test_full,docker . > /dev/null`
-- [!] **M4-T06** — Full Dataset A run (needs Aaron) — BLOCKED: needs Aaron: hours-long laptop run, start by hand in tmux with `nextflow run . -profile test_full,docker --outdir results`
+- [x] **M4-T06** — Full Dataset A run (needs Aaron) — done by Aaron 2026-12-12: exit 0, 39 tasks, 1h03m
   - Goal: hours-long run on the laptop; start it by hand in tmux.
 - [ ] **M4-T07** — Validation against the `airway` package
   - Goal: `analysis/validation/airway_compare.R`: same design `~ cell + dex` on the airway counts, match Ensembl IDs without version, Spearman ρ (target written down before looking: ρ > 0.9 for baseMean > 10), Jaccard of significant sets, known genes with rank and direction. Write `docs/validation.md`.
