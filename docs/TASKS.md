@@ -116,7 +116,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Done when: `bash scripts/fetch_dataset_a.sh --dry-run`
 - [x] **M4-T03** — Download Dataset A (needs Aaron) — done by Aaron 2026-12-11: 16 files, 21.72 GB, all md5 OK
   - Goal: run the fetch script (more than 5 GB).
-- [ ] **M4-T04** — Laptop reference (transcriptome only)
+- [x] **M4-T04** — Laptop reference (transcriptome only) (after 1498829)
   - Goal: `scripts/prepare_reference_laptop.sh`: GENCODE transcripts + GTF (pinned release, md5s) into `data/ref/`, plus `reference_manifest.json`. Stop and mark BLOCKED if the download is over 5 GB.
   - Files: `scripts/prepare_reference_laptop.sh`
   - Done when: `test -s data/ref/reference_manifest.json`
