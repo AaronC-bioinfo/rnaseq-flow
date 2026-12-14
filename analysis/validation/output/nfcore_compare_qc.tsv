@@ -1,0 +1,9 @@
+sample	mapping_rate_ours	mapping_rate_nfcore	mapping_rate_nfcore_multiqc	libtype_ours	libtype_nfcore	libtype_nfcore_multiqc	strand_bias_ours	strand_bias_nfcore
+SRR1039508	95.75	95.88	95.88	IU	IU	IU	0.499	0.499
+SRR1039509	95.42	95.63	95.63	IU	IU	IU	0.499	0.499
+SRR1039512	96.19	96.31	96.31	IU	IU	IU	0.501	0.501
+SRR1039513	96.63	96.83	96.83	IU	IU	IU	0.5	0.5
+SRR1039516	95.83	96.01	96.01	IU	IU	IU	0.5	0.5
+SRR1039517	96.1	96.28	96.28	IU	IU	IU	0.5	0.5
+SRR1039520	96.08	96.26	96.26	IU	IU	IU	0.501	0.501
+SRR1039521	96.35	96.58	96.58	IU	IU	IU	0.501	0.501

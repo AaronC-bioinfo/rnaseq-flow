@@ -130,7 +130,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `analysis/validation/airway_compare.R`: same design `~ cell + dex` on the airway counts, match Ensembl IDs without version, Spearman ρ (target written down before looking: ρ > 0.9 for baseMean > 10), Jaccard of significant sets, known genes with rank and direction. Write `docs/validation.md`.
   - Files: `analysis/validation/`, `docs/validation.md`
   - Done when: `grep -qi spearman docs/validation.md`
-- [!] **M4-T08** — nf-core/rnaseq secondary check (needs Aaron) — BLOCKED: needs Aaron: hours-long nf-core/rnaseq run (pinned release, `--skip_alignment --pseudo_aligner salmon`) on the 8 airway samples, start by hand in tmux; then the agent can add the comparison to `docs/validation.md`
+- [x] **M4-T08** — nf-core/rnaseq secondary check (needs Aaron) — done 2026-12-13: nf-core/rnaseq 3.28.0 Salmon mode run by Aaron; its quant.sf through our tximport + DESeq2; all 3 targets met: Spearman ρ of log2FC 0.9804 (> 0.98, 17,038 genes), 7/7 known genes significant and up in both, Jaccard 0.878 (≥ 0.85); 3,428/3,428 shared significant genes agree on direction; see `docs/validation.md` section 2
   - Goal: long run of nf-core/rnaseq (pinned, Salmon mode); then add the comparison to `docs/validation.md`.
 
 ## M5 — Portability proof (Google Cloud)
