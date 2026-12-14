@@ -134,7 +134,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: long run of nf-core/rnaseq (pinned, Salmon mode); then add the comparison to `docs/validation.md`.
 
 ## M5 — Portability proof (Google Cloud)
-- [ ] **M5-T01** — PREPARE_REFERENCE subworkflow
+- [x] **M5-T01** — PREPARE_REFERENCE subworkflow (after 4d4e62f)
   - Goal: full decoy-aware reference build as a subworkflow (download, gentrome, decoys, optional SARS-CoV-2, manifest), `--salmon_index` to skip it. Test on the mini reference only.
   - Files: `subworkflows/local/prepare_reference/`, `main.nf`
   - Done when: `nextflow lint . && nf-test test subworkflows --profile docker`

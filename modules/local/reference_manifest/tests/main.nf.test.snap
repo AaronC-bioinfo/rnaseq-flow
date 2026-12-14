@@ -1,0 +1,83 @@
+{
+    "stub": {
+        "content": [
+            {
+                "0": [
+                    "reference_manifest.json:md5,8a80554c91d9fca8acb82f023de02f11"
+                ],
+                "1": [
+                    [
+                        "REFERENCE_MANIFEST",
+                        "python",
+                        "3.14.3"
+                    ]
+                ],
+                "json": [
+                    "reference_manifest.json:md5,8a80554c91d9fca8acb82f023de02f11"
+                ],
+                "versions_python": [
+                    [
+                        "REFERENCE_MANIFEST",
+                        "python",
+                        "3.14.3"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-13T23:33:11.981169126",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "decoy-aware mini index - two inputs with URL sources": {
+        "content": [
+            {
+                "decoys": true,
+                "files": [
+                    {
+                        "bytes": 4429827,
+                        "file": "transcripts.fa.gz",
+                        "md5": "b20ec992f7572e655d49fabebf99b6d5",
+                        "records": 15195,
+                        "role": "transcripts",
+                        "source": "https://example.org/ref/transcripts.fa.gz?release=50"
+                    },
+                    {
+                        "bytes": 1553085,
+                        "file": "decoy.fa.gz",
+                        "md5": "72e16161a5156d85053e93084ee7fc13",
+                        "records": 1,
+                        "role": "genome",
+                        "source": "gs://bucket/ref/decoy.fa.gz"
+                    }
+                ],
+                "index_type": "decoy-aware (genome decoys)",
+                "name": "rnaseq-flow Salmon reference",
+                "pipeline": "AaronC-bioinfo/rnaseq-flow 0.1.0dev"
+            },
+            {
+                "decoy_seq_hash": "9d256ebdd55f05efb6b5aa9b0c8695546c0f62e9ded4a48edc1b829c967d7eec",
+                "k": 31,
+                "name_hash": "bdc8c9b6a233632686b47ce4bb6f2bd3e06f678e021a88d2c7b459fc2b345b5a",
+                "num_decoys": 1,
+                "num_refs": 15187,
+                "salmon_version": "2.12.0",
+                "seq_hash": "2eaa6879455b30846ef0341b0746955da291b193213a2b390b4e276131c988dc",
+                "source": "built by PREPARE_REFERENCE (SALMON_INDEX)"
+            },
+            [
+                [
+                    "REFERENCE_MANIFEST",
+                    "python",
+                    "3.14.3"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-13T23:33:06.36666398",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

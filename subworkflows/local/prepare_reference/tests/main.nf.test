@@ -1,0 +1,161 @@
+// nf-test starts Nextflow inside .nf-test/tests/<hash>/, so every input path is built
+// from projectDir (the project root, where nf-test.config lives) and checked to exist.
+//
+// Only the mini reference is used (tests/data/ref/): 15,195 GENCODE transcripts, a 5 Mb
+// chr22 slice as the decoy genome, and SARS-CoV-2 NC_045512.2 (scripts/fetch_sars_cov2.sh).
+// Salmon collapses 9 exact-duplicate transcripts, so 15,195 transcripts give 15,186 refs.
+
+nextflow_workflow {
+
+    name "Test Subworkflow PREPARE_REFERENCE"
+    script "../main.nf"
+    workflow "PREPARE_REFERENCE"
+
+    tag "subworkflows"
+    tag "prepare_reference"
+
+    test("mini reference - decoy-aware, with SARS-CoV-2") {
+
+        when {
+            workflow {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = file("${projectDir}/tests/data/ref/decoy.fa.gz", checkIfExists: true)
+                input[2] = file("${projectDir}/tests/data/ref/sars_cov2.fa.gz", checkIfExists: true)
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            // The index binaries and "created" change between builds, and the sources are
+            // absolute paths: snapshot names, counts, md5s of the inputs and the key info.
+            def index = new File(workflow.out.index[0].toString())
+            def info = path("${index}/info.json").json
+            def manifest = path(workflow.out.manifest[0]).json
+            def files = manifest.files.collect { f -> [ f.role, f.file, f.bytes, f.md5, f.records ] }
+            def cmd = manifest.salmon_index.build_command
+            def indexFasta = new File(workflow.out.index_fasta[0].toString())
+            assertAll(
+                { assert workflow.success },
+                // 15,186 transcripts + 1 virus + 1 decoy; the decoy is last.
+                { assert info.num_refs == 15188 },
+                { assert info.num_decoys == 1 },
+                { assert info.first_decoy_index == 15187 },
+                // The virus went in as one more "transcript" in the indexed FASTA.
+                { assert indexFasta.name == 'transcripts_plus_viral.fa.gz' },
+                { assert path(indexFasta.toString()).linesGzip.count { it.startsWith('>') } == 15196 },
+                { assert path(indexFasta.toString()).linesGzip.any { it.startsWith('>NC_045512.2 ') } },
+                { assert path(workflow.out.decoys[0]).readLines() == [ 'chr22_30000001_35000000' ] },
+                // Manifest: decoy-aware, three inputs with their sources, Salmon facts.
+                { assert manifest.decoys == true },
+                { assert manifest.index_type == 'decoy-aware (genome decoys)' },
+                { assert manifest.files*.role == [ 'transcripts', 'genome', 'viral' ] },
+                // Local files are recorded as their absolute path (a URL would be kept as given).
+                { assert manifest.files.every { f -> f.source == "${projectDir}/tests/data/ref/${f.file}" } },
+                { assert manifest.salmon_index.source == 'built by PREPARE_REFERENCE (SALMON_INDEX)' },
+                { assert manifest.salmon_index.num_refs == 15188 },
+                // The command SALMON_INDEX ran: on the gentrome, with decoys, k 31, --gencode.
+                { assert cmd.startsWith('salmon index --transcripts gentrome.fa.gz --decoys decoys.txt --index salmon --kmerLen 31 --gencode ') },
+                { assert manifest.salmon_index.seq_hash == info.seq_hash },
+                { assert snapshot(
+                    index.list().sort(),
+                    files,
+                    manifest.salmon_index.subMap([ 'k', 'num_decoys', 'num_refs', 'salmon_version' ]),
+                    path(indexFasta.toString()).md5
+                ).match() }
+            )
+        }
+    }
+
+    test("mini reference - transcriptome only (no decoys), no virus") {
+
+        when {
+            workflow {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = []
+                input[2] = []
+                input[3] = []
+                """
+            }
+        }
+
+        then {
+            def index = new File(workflow.out.index[0].toString())
+            def info = path("${index}/info.json").json
+            def manifest = path(workflow.out.manifest[0]).json
+            def files = manifest.files.collect { f -> [ f.role, f.file, f.bytes, f.md5, f.records ] }
+            assertAll(
+                { assert workflow.success },
+                { assert info.num_refs == 15186 },
+                { assert info.num_decoys == 0 },
+                // No genome: no decoys.txt. No virus: the original FASTA was indexed as it is.
+                { assert workflow.out.decoys.size() == 0 },
+                { assert new File(workflow.out.index_fasta[0].toString()).name == 'transcripts.fa.gz' },
+                { assert manifest.decoys == false },
+                { assert manifest.index_type == 'transcriptome only (no decoys)' },
+                { assert manifest.files*.role == [ 'transcripts' ] },
+                { assert manifest.salmon_index.build_command.startsWith('salmon index --transcripts transcripts.fa.gz --index salmon ') },
+                { assert snapshot(
+                    index.list().sort(),
+                    files,
+                    manifest.salmon_index.subMap([ 'k', 'num_decoys', 'num_refs', 'salmon_version' ])
+                ).match() }
+            )
+        }
+    }
+
+    test("prebuilt index (--salmon_index): no build, manifest only") {
+
+        setup {
+            run("SALMON_INDEX") {
+                script "../../../../modules/local/salmon/index/main.nf"
+                process {
+                    """
+                    input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                    input[1] = []
+                    """
+                }
+            }
+        }
+
+        when {
+            workflow {
+                """
+                input[0] = file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true)
+                input[1] = file("${projectDir}/tests/data/ref/decoy.fa.gz", checkIfExists: true)
+                input[2] = []
+                input[3] = SALMON_INDEX.out.index
+                """
+            }
+        }
+
+        then {
+            def manifest = path(workflow.out.manifest[0]).json
+            def files = manifest.files.collect { f -> [ f.role, f.file, f.bytes, f.md5, f.records ] }
+            def tasks = workflow.trace.tasks()*.name
+            assertAll(
+                { assert workflow.success },
+                // Only the setup built an index; the subworkflow ran just the manifest.
+                { assert tasks.count { it.contains('SALMON_INDEX') } == 1 },
+                { assert tasks.count { it.contains('REFERENCE_MANIFEST') } == 1 },
+                { assert tasks.size() == 2 },
+                // The prebuilt index comes out as it went in.
+                { assert workflow.out.index[0].toString() == manifest.salmon_index.source },
+                // The genome given was ignored: no decoys, only the transcripts recorded,
+                // and no build command (it was not built here).
+                { assert workflow.out.decoys.size() == 0 },
+                { assert manifest.decoys == false },
+                { assert manifest.files*.role == [ 'transcripts' ] },
+                { assert manifest.salmon_index.build_command == null },
+                { assert manifest.salmon_index.num_refs == 15186 },
+                { assert snapshot(
+                    files,
+                    manifest.salmon_index.subMap([ 'k', 'num_decoys', 'num_refs', 'salmon_version' ])
+                ).match() }
+            )
+        }
+    }
+
+}

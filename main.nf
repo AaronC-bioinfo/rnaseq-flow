@@ -5,7 +5,8 @@
  *
  *   INPUT_CHECK → FASTQC (raw) → FASTP → FASTQC (trimmed)
  *                                  ↓
- *               SALMON_INDEX → SALMON_QUANT → MULTIQC
+ *   PREPARE_REFERENCE (SALMON_INDEX + manifest) → SALMON_QUANT → MULTIQC
+ *               (skipped with --salmon_index <prebuilt index folder>)
  *                                  ↓
  *   QUANT_AND_DE: TX2GENE → TXIMPORT → DESEQ2_DE → FGSEA → REPORT (HTML)
  *                 (DESEQ2_DE, FGSEA and REPORT only when --contrasts is given)
@@ -21,7 +22,7 @@ include { INPUT_CHECK                  } from './subworkflows/local/input_check'
 include { FASTQC as FASTQC_RAW         } from './modules/local/fastqc'
 include { FASTP                        } from './modules/local/fastp'
 include { FASTQC as FASTQC_TRIMMED     } from './modules/local/fastqc'
-include { SALMON_INDEX                 } from './modules/local/salmon/index'
+include { PREPARE_REFERENCE            } from './subworkflows/local/prepare_reference'
 include { SALMON_QUANT                 } from './modules/local/salmon/quant'
 include { MULTIQC                      } from './modules/local/multiqc'
 include { QUANT_AND_DE                 } from './subworkflows/local/quant_and_de'
@@ -48,11 +49,14 @@ workflow {
     }
     // No genome = transcriptome-only Salmon index. Allowed (the laptop cannot build a
     // full decoy-aware human index), but every result from it is labelled "no decoys".
-    def salmon_index_type = params.genome_fasta
-        ? 'decoy-aware (genome decoys)'
-        : 'transcriptome only (no decoys)'
-    if (!params.genome_fasta) {
-        log.warn("No --genome_fasta given: Salmon index is transcriptome only (no decoys); results are labelled 'no decoys'")
+    // A prebuilt index (--salmon_index) says itself whether it has decoys (info.json).
+    def salmon_index_type = params.salmon_index
+        ? salmonIndexType(file(params.salmon_index, checkIfExists: true))
+        : params.genome_fasta
+            ? 'decoy-aware (genome decoys)'
+            : 'transcriptome only (no decoys)'
+    if (salmon_index_type.contains('no decoys')) {
+        log.warn("Salmon index is transcriptome only (no decoys); results are labelled 'no decoys'")
     }
 
     INPUT_CHECK.out.reads
@@ -63,13 +67,19 @@ workflow {
     FASTP(INPUT_CHECK.out.reads)
     FASTQC_TRIMMED(FASTP.out.reads)
 
-    // Salmon index (built once; decoy-aware when a genome is given, else []),
-    // then one quantification per sample on trimmed reads
-    SALMON_INDEX(
+    // Salmon index (built once; decoy-aware when a genome is given, else []) plus
+    // reference_manifest.json, or a prebuilt index from --salmon_index (no build).
+    // Then one quantification per sample on trimmed reads.
+    // Viral sequences: PREPARE_REFERENCE can add them, but TXIMPORT stops on transcripts
+    // missing from tx2gene, so the pipeline passes [] until viral features are removed
+    // before DESeq2 (M7-T02).
+    PREPARE_REFERENCE(
         file(params.transcript_fasta, checkIfExists: true),
-        params.genome_fasta ? file(params.genome_fasta, checkIfExists: true) : []
+        params.genome_fasta ? file(params.genome_fasta, checkIfExists: true) : [],
+        [],
+        params.salmon_index ? channel.value(file(params.salmon_index, checkIfExists: true)) : []
     )
-    SALMON_QUANT(FASTP.out.reads, SALMON_INDEX.out.index)
+    SALMON_QUANT(FASTP.out.reads, PREPARE_REFERENCE.out.index)
 
     // Soft QC gates: warn, do not fail, so one weak sample does not stop the run.
     // `as double`: a value given on the command line (--min_pass_reads 0.8) arrives as text.
@@ -184,6 +194,7 @@ workflow {
     fastqc_raw     = FASTQC_RAW.out.html.mix(FASTQC_RAW.out.zip)
     fastp          = FASTP.out.json.mix(FASTP.out.html, FASTP.out.log)
     fastqc_trimmed = FASTQC_TRIMMED.out.html.mix(FASTQC_TRIMMED.out.zip)
+    reference      = PREPARE_REFERENCE.out.manifest
     salmon_quant   = SALMON_QUANT.out.results
     multiqc        = MULTIQC.out.report.mix(MULTIQC.out.data)
     tximport       = QUANT_AND_DE.out.tx2gene.mix(
@@ -210,6 +221,14 @@ workflow {
     )
     report         = REPORT.out.html
     pipeline_info  = ch_software_versions.mix(ch_params_json)
+}
+
+// A prebuilt Salmon index folder → the label used in the log and the report
+def salmonIndexType(index) {
+    def info = new groovy.json.JsonSlurper().parseText(index.resolve('info.json').text)
+    return (info.num_decoys ?: 0) > 0
+        ? 'decoy-aware (genome decoys), prebuilt'
+        : 'transcriptome only (no decoys), prebuilt'
 }
 
 // A fraction (0.7) as text with one decimal ("70.0%")
@@ -253,6 +272,10 @@ output {
     }
     fastqc_trimmed {
         path 'fastqc/trimmed'
+    }
+    // reference_manifest.json: sources, md5s, Salmon version and build command of the index
+    reference {
+        path 'reference'
     }
     salmon_quant {
         path 'salmon'

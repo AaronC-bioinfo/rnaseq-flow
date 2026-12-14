@@ -53,6 +53,14 @@
                     "description": "Genome FASTA, used as decoy sequences for the Salmon index; plain or gzipped.",
                     "help_text": "Optional. Not set: the index is built from the transcripts only and the run is labelled 'no decoys' (log warning, report).",
                     "fa_icon": "fas fa-file"
+                },
+                "salmon_index": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "exists": true,
+                    "description": "Prebuilt Salmon index folder (has info.json); skips the index build.",
+                    "help_text": "Optional. For example a decoy-aware index built once on a cloud VM and kept in a bucket. --genome_fasta is then ignored; --transcript_fasta is still needed for the transcript-to-gene table. The index must be built by the same Salmon version as SALMON_QUANT (2.12.0).",
+                    "fa_icon": "fas fa-folder-open"
                 }
             }
         },

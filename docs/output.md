@@ -12,6 +12,7 @@ results/
 │   ├── raw/            FastQC on the raw reads
 │   └── trimmed/        FastQC on the reads after fastp
 ├── fastp/              trimming reports
+├── reference/          reference_manifest.json: where the Salmon index came from
 ├── salmon/             one quantification folder per sample
 ├── multiqc/            one QC report for all samples
 ├── tximport/           transcript → gene table, gene counts, TPM, lengths
@@ -64,6 +65,27 @@ Settings: `--detect_adapter_for_pe` (adapters found from the overlap of R1 and R
 Soft QC gate: if fastp keeps fewer reads than `--min_pass_reads` (default 0.70 = 70%),
 the run prints a warning for that sample. It does not stop the run.
 On the test data fastp keeps 98.6–99.4% of reads.
+
+## Reference
+
+The `PREPARE_REFERENCE` subworkflow builds the Salmon index (`SALMON_INDEX`: gentrome +
+`decoys.txt` when `--genome_fasta` is given, else transcripts only, "no decoys") or takes a
+prebuilt one from `--salmon_index` (no build). Reference inputs may be local files or URLs
+(`https://`, `ftp://`, `gs://`, `s3://`): Nextflow downloads them when a task needs them.
+The index itself is not published.
+
+| Path | What it is |
+|---|---|
+| `reference/reference_manifest.json` | provenance of the index: for each input file its role (`transcripts`, `genome`, `viral`), source as given, bytes, md5 and number of FASTA records; for the index the Salmon version, `k`, `num_refs`, `num_decoys`, Salmon's `seq_hash` / `name_hash`, the exact `salmon index` command (null for a prebuilt index), and `decoys` / `index_type` |
+
+How to read it: `decoys: false` means every Salmon result of this run is "no decoys".
+Two manifests with the same `seq_hash` and `name_hash` describe indexes of the same sequences.
+On the test profile: transcripts 15,195 records (md5 `b20ec992…`), genome 1 record (the chr22 slice),
+`num_refs` 15,187 (9 duplicate transcripts collapsed, plus 1 decoy), `num_decoys` 1.
+
+The subworkflow can also add extra sequences (for example SARS-CoV-2 NC_045512.2, fetched by
+`scripts/fetch_sars_cov2.sh`) after the transcripts, with `CAT_FASTA`. The pipeline does not use
+this yet: it comes with the viral-load step for Dataset B (M7).
 
 ## Salmon
 

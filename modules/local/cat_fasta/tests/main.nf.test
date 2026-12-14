@@ -1,0 +1,92 @@
+// nf-test starts Nextflow inside .nf-test/tests/<hash>/, so every input path is built
+// from projectDir (the project root, where nf-test.config lives) and checked to exist.
+
+nextflow_process {
+
+    name "Test Process CAT_FASTA"
+    script "../main.nf"
+    process "CAT_FASTA"
+
+    tag "modules"
+    tag "cat_fasta"
+
+    test("mini transcripts + SARS-CoV-2") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true),
+                    file("${projectDir}/tests/data/ref/sars_cov2.fa.gz", checkIfExists: true)
+                ]
+                input[1] = 'transcripts_plus_viral'
+                """
+            }
+        }
+
+        then {
+            // gzip is written with time 0 and no name, so the output md5 is stable.
+            def headers = path(process.out.fasta[0]).linesGzip.findAll { it.startsWith('>') }
+            assertAll(
+                { assert process.success },
+                // 15,195 transcripts, then the virus last (order kept).
+                { assert headers.size() == 15196 },
+                { assert headers.last().startsWith('>NC_045512.2 ') },
+                { assert headers.first().startsWith('>ENST') },
+                { assert snapshot(
+                    process.out.fasta,
+                    process.out.counts,
+                    process.out.versions_python
+                ).match() }
+            )
+        }
+    }
+
+    test("same sequence name twice - fails") {
+
+        when {
+            process {
+                """
+                input[0] = [
+                    file("${projectDir}/tests/data/ref/sars_cov2.fa.gz", checkIfExists: true),
+                    file("${projectDir}/tests/data/ref/sars_cov2.fa.gz", checkIfExists: true)
+                ]
+                input[1] = 'twice'
+                """
+            }
+        }
+
+        then {
+            // Salmon would merge two records with one name, so the join stops instead.
+            assertAll(
+                { assert process.failed },
+                { assert process.errorReport.contains('sequence name NC_045512.2 is in') }
+            )
+        }
+    }
+
+    test("stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                input[0] = [
+                    file("${projectDir}/tests/data/ref/transcripts.fa.gz", checkIfExists: true),
+                    file("${projectDir}/tests/data/ref/sars_cov2.fa.gz", checkIfExists: true)
+                ]
+                input[1] = 'transcripts_plus_viral'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert snapshot(process.out).match() }
+            )
+        }
+    }
+
+}

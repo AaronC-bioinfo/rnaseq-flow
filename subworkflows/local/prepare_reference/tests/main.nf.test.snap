@@ -1,0 +1,111 @@
+{
+    "mini reference - transcriptome only (no decoys), no virus": {
+        "content": [
+            [
+                "duplicate_clusters.tsv",
+                "index.ctab",
+                "index.ectab",
+                "index.refinfo",
+                "index.ssi",
+                "index.ssi.mphf",
+                "info.json",
+                "refseq.bin",
+                "refseq_offsets.json"
+            ],
+            [
+                [
+                    "transcripts",
+                    "transcripts.fa.gz",
+                    4429827,
+                    "b20ec992f7572e655d49fabebf99b6d5",
+                    15195
+                ]
+            ],
+            {
+                "k": 31,
+                "num_decoys": 0,
+                "num_refs": 15186,
+                "salmon_version": "2.12.0"
+            }
+        ],
+        "timestamp": "2026-12-13T23:29:25.264017872",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "mini reference - decoy-aware, with SARS-CoV-2": {
+        "content": [
+            [
+                "duplicate_clusters.tsv",
+                "index.ctab",
+                "index.ectab",
+                "index.refinfo",
+                "index.ssi",
+                "index.ssi.mphf",
+                "info.json",
+                "refseq.bin",
+                "refseq_offsets.json"
+            ],
+            [
+                [
+                    "transcripts",
+                    "transcripts.fa.gz",
+                    4429827,
+                    "b20ec992f7572e655d49fabebf99b6d5",
+                    15195
+                ],
+                [
+                    "genome",
+                    "decoy.fa.gz",
+                    1553085,
+                    "72e16161a5156d85053e93084ee7fc13",
+                    1
+                ],
+                [
+                    "viral",
+                    "sars_cov2.fa.gz",
+                    9581,
+                    "b5de743acf32d54642f8e2633b16236a",
+                    1
+                ]
+            ],
+            {
+                "k": 31,
+                "num_decoys": 1,
+                "num_refs": 15188,
+                "salmon_version": "2.12.0"
+            },
+            "e917964eae8eb551dccddbefbd8a0351"
+        ],
+        "timestamp": "2026-12-13T23:29:18.39179149",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "prebuilt index (--salmon_index): no build, manifest only": {
+        "content": [
+            [
+                [
+                    "transcripts",
+                    "transcripts.fa.gz",
+                    4429827,
+                    "b20ec992f7572e655d49fabebf99b6d5",
+                    15195
+                ]
+            ],
+            {
+                "k": 31,
+                "num_decoys": 0,
+                "num_refs": 15186,
+                "salmon_version": "2.12.0"
+            }
+        ],
+        "timestamp": "2026-12-13T23:29:32.091369397",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

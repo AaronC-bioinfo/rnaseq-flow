@@ -1,0 +1,61 @@
+{
+    "stub": {
+        "content": [
+            {
+                "0": [
+                    "transcripts_plus_viral.fa.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                ],
+                "1": [
+                    "transcripts_plus_viral.counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "2": [
+                    [
+                        "CAT_FASTA",
+                        "python",
+                        "3.14.3"
+                    ]
+                ],
+                "counts": [
+                    "transcripts_plus_viral.counts.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ],
+                "fasta": [
+                    "transcripts_plus_viral.fa.gz:md5,68b329da9893e34099c7d8ad5cb9c940"
+                ],
+                "versions_python": [
+                    [
+                        "CAT_FASTA",
+                        "python",
+                        "3.14.3"
+                    ]
+                ]
+            }
+        ],
+        "timestamp": "2026-12-13T23:32:59.18018304",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    },
+    "mini transcripts + SARS-CoV-2": {
+        "content": [
+            [
+                "transcripts_plus_viral.fa.gz:md5,e917964eae8eb551dccddbefbd8a0351"
+            ],
+            [
+                "transcripts_plus_viral.counts.tsv:md5,4bd42f787fa9ac9f0746a6691e7c5c5d"
+            ],
+            [
+                [
+                    "CAT_FASTA",
+                    "python",
+                    "3.14.3"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-13T23:32:49.225057497",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

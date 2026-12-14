@@ -12,6 +12,7 @@ process SALMON_INDEX {
     output:
     path "salmon", emit: index
     path "decoys.txt", emit: decoys, optional: true   // only made when a genome is given
+    path "salmon_index_command.txt", emit: command    // the salmon index command line, for the manifest
     tuple val("${task.process}"), val('salmon'), eval('salmon --version 2>&1 | sed "s/^salmon //"'), emit: versions_salmon, topic: versions
 
     script:
@@ -40,19 +41,28 @@ process SALMON_INDEX {
     def decoys_opt = with_decoys ? '--decoys decoys.txt' : ''
     // --gencode: cut GENCODE names "ENST...|ENSG...|..." at the first '|' so quant.sf has plain ENST IDs.
     // -k 31: the default, written out because the blueprint pins it (best for reads >= 75 bp).
+    // The command is also saved to salmon_index_command.txt (Salmon 2.12 keeps no record of
+    // it in the index), so reference_manifest.json can say how the index was built.
+    def command = [
+        'salmon index',
+        "--transcripts ${index_input}",
+        decoys_opt,
+        '--index salmon',
+        '--kmerLen 31',
+        '--gencode',
+        "--threads ${task.cpus}",
+        "--ramLimit ${ram_limit}",
+        args
+    ].findAll { part -> part }.join(' ')
     """
     ${make_decoys}
     ${prepare}
 
-    salmon index \\
-        --transcripts ${index_input} \\
-        ${decoys_opt} \\
-        --index salmon \\
-        --kmerLen 31 \\
-        --gencode \\
-        --threads ${task.cpus} \\
-        --ramLimit ${ram_limit} \\
-        ${args}
+    ${command}
+
+    cat <<'END_COMMAND' > salmon_index_command.txt
+    ${command}
+    END_COMMAND
     """
 
     stub:
@@ -60,6 +70,7 @@ process SALMON_INDEX {
     """
     mkdir salmon
     touch salmon/info.json
+    touch salmon_index_command.txt
     ${touch_decoys}
     """
 }
