@@ -150,6 +150,8 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
 - [!] **M5-T03** — Google Cloud account, budget alert, runs (needs Aaron) — BLOCKED: needs Aaron: create the Google Cloud project, billing and budget alert, then start the full index build and the Dataset A run on Batch (paid cloud runs, account setup)
   - Goal: full index build, Dataset A on Batch, optional Slurm-on-GCP run.
   - Setup done 2026-12-14: project, $10 budget alert, Batch/Compute/Storage/Logging APIs, us-central1 bucket with a 7-day work/ cleanup rule, service account roles, `export NXF_CLOUDINFO_ENABLED=false` (Cloud Info machine selection is deprecated; Google Batch picks the machine). Project ID and bucket name stay out of Git.
+  - Smoke-test cost 2026-12-14 (Billing → Reports, filter label `run`): smoke-test $0.01, smoke-test-2 $0.02, all paid by free-trial credit. Nearly all of it is spot E2 vCPU + RAM; boot disks, the 200 GB pd-standard scratch disk, external IPs and network were each < $0.01. Not in these numbers: bucket storage (no `run` label) and Network Intelligence Center (~$0.14 shown in the month's report, 100% discounted, counts every VM-hour).
+  - Portability check 2026-12-14: `-profile docker,test` on the laptop (24 tasks, 1m 22s) vs `-profile gcp_batch,test` on Batch (smoke-test-2, 11m 44s for the 11 new tasks with -resume): all 6 `deseq2/*.tsv` outputs byte-identical (`cmp`), params.json differs only in `outdir`.
 - [ ] **M5-T04** — Cost and runtime write-up
   - Goal: `docs/cost_and_runtime.md` from real numbers Aaron gives (laptop vs Batch vs Slurm; decoy vs no decoy). If the numbers are not in the repo yet: BLOCKED (needs Aaron).
   - Files: `docs/cost_and_runtime.md`
