@@ -1,0 +1,12 @@
+# nf-core/rnaseq 3.28.0 parameters for the secondary check (M4-T08).
+# Salmon-only, transcriptome-only index (no fasta, no salmon_index => no decoys),
+# the same reference our test_full run used.
+input: /home/amac_work/projects/P1_rnaseq-flow/analysis/validation/nfcore/samplesheet_nfcore.csv
+outdir: /home/amac_work/projects/P1_rnaseq-flow/results_nfcore
+transcript_fasta: /home/amac_work/projects/P1_rnaseq-flow/data/ref/gencode.v50.transcripts.chr.fa.gz
+gtf: /home/amac_work/projects/P1_rnaseq-flow/data/ref/gencode.v50.annotation.gtf.gz
+gencode: true
+trimmer: fastp
+skip_alignment: true
+pseudo_aligner: salmon
+extra_salmon_index_args: '--ramLimit 5'

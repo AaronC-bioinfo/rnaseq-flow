@@ -9,6 +9,10 @@ work/
 .nextflow.log*
 results/
 
+# nf-core/rnaseq secondary check (M4-T08)
+results_nfcore/
+work_nfcore/
+
 # nf-test clutter
 .nf-test/
 .nf-test.log
