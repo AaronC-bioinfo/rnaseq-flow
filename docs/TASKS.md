@@ -143,7 +143,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: full decoy-aware reference build as a subworkflow (download, gentrome, decoys, optional SARS-CoV-2, manifest), `--salmon_index` to skip it. Test on the mini reference only.
   - Files: `subworkflows/local/prepare_reference/`, `main.nf`
   - Done when: `nextflow lint . && nf-test test subworkflows --profile docker`
-- [ ] **M5-T02** — Cloud and HPC profiles
+- [x] **M5-T02** — Cloud and HPC profiles (after 0054e16)
   - Goal: `conf/gcp_batch.config`, `conf/slurm.config`, `singularity` profile. Config only, no cloud calls.
   - Files: `conf/`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow config -profile gcp_batch . > /dev/null && nextflow config -profile slurm,singularity . > /dev/null`
