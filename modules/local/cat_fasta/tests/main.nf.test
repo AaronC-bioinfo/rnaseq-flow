@@ -58,9 +58,11 @@ nextflow_process {
 
         then {
             // Salmon would merge two records with one name, so the join stops instead.
+            // The two copies share a file name; input?/* stages them in input1/ and input2/,
+            // so the script (not a staging name collision) is what stops the run.
             assertAll(
                 { assert process.failed },
-                { assert process.errorReport.contains('sequence name NC_045512.2 is in') }
+                { assert process.errorReport.contains('sequence name NC_045512.2 is in input1/sars_cov2.fa.gz and in input2/sars_cov2.fa.gz') }
             )
         }
     }

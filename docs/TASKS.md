@@ -13,7 +13,7 @@ the FASTQC module, docker profile, FASTQC nf-test, and CI running every nf-test 
 
 ---
 
-- [ ] **FIX-01** — CAT_FASTA duplicate-name test fails on Nextflow 26.04.0 (CI run 49214928216)
+- [x] **FIX-01** — CAT_FASTA duplicate-name test fails on Nextflow 26.04.0 (CI run 49214928216) (after 2718141)
   - Goal: the test 'same sequence name twice - fails' in `modules/local/cat_fasta/tests/main.nf.test` gives the same file (`sars_cov2.fa.gz`) twice. Nextflow 26.04.0 stops at staging ("input file name collision -- ... input/sars_cov2.fa.gz") before `cat_fasta.py` runs, so `errorReport` does not contain 'sequence name NC_045512.2 is in'. 26.10.7 stages it and passes. Make the duplicate-name check reachable on both versions (for example stage inputs as `input?/*` so each file gets its own folder, or give the test two differently named files with the same record) and keep the assertion on the script's own message.
   - Files: `modules/local/cat_fasta/main.nf` and/or `modules/local/cat_fasta/tests/main.nf.test` (+ snapshot if it changes)
   - Done when: `nextflow lint . && nf-test test modules/local/cat_fasta subworkflows/local/prepare_reference --profile docker` and the pushed CI run is green on both Nextflow versions

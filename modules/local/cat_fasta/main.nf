@@ -7,7 +7,7 @@ process CAT_FASTA {
     container "quay.io/biocontainers/python:3.14@sha256:731ea7125be7a9aa1dcf41f02994b5768e4bf9677a25a9506b756dd015645c69"
 
     input:
-    path fasta, stageAs: 'input/*'   // FASTA files (gzip or plain), joined in this order
+    path fasta, stageAs: 'input?/*'  // FASTA files (gzip or plain), joined in this order
     val prefix                       // output name: <prefix>.fa.gz
 
     output:
@@ -19,7 +19,8 @@ process CAT_FASTA {
     def args = task.ext.args ?: ''
     // cat_fasta.py (bin/) joins the files, stops if a sequence name is used twice
     // (Salmon would merge them), and writes gzip with no time stamp (same md5 every run).
-    // input/* keeps two inputs with the same file name apart.
+    // input?/* stages file N in its own folder inputN/, so two inputs with the same file name
+    // never collide (Nextflow 26.04 stops on a name collision inside one shared input/ folder).
     """
     cat_fasta.py \\
         ${fasta} \\
