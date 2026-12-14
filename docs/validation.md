@@ -99,3 +99,23 @@ Known glucocorticoid-response genes (rank = position when all tested genes are s
 - The genes significant in only one analysis are where small count differences push padj across 0.05;
   the significant-in-both set agrees on direction for 3,139 of 3,140 genes.
 - Not done here: the comparison against nf-core/rnaseq (M4-T08, needs Aaron).
+
+## 2. Dataset A against nf-core/rnaseq 3.28.0 (M4-T08, secondary check)
+
+**Question:** does our wiring match nf-core/rnaseq's Salmon mode (`--skip_alignment --pseudo_aligner salmon`)
+on the same reads and the same reference? Both sides use Salmon, so this checks the wiring
+(trimming, Salmon options, tximport, DESeq2 set-up), not the biology; section 1 covers the biology.
+
+### Targets (written down before the comparison was run)
+
+| # | Check | Pass mark |
+|---|---|---|
+| 1 | Spearman ρ of log2FoldChange, genes with baseMean > 10 in both | **ρ > 0.98** |
+| 2 | Known glucocorticoid-response genes (FKBP5, TSC22D3, DUSP1, KLF15, PER1, ZBTB16, CRISPLD2) | significant (padj < 0.05) and up in both, **7/7** |
+| 3 | Jaccard index of the significant gene sets (padj < 0.05, genes with padj in both) | **≥ 0.85** |
+
+### Method
+To be filled in.
+
+### Results
+To be filled in.
