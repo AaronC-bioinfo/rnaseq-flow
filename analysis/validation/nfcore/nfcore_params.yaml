@@ -5,6 +5,11 @@ input: /home/amac_work/projects/P1_rnaseq-flow/analysis/validation/nfcore/sample
 outdir: /home/amac_work/projects/P1_rnaseq-flow/results_nfcore
 transcript_fasta: /home/amac_work/projects/P1_rnaseq-flow/data/ref/gencode.v50.transcripts.chr.fa.gz
 gtf: /home/amac_work/projects/P1_rnaseq-flow/data/ref/gencode.v50.annotation.gtf.gz
+# Ready-made BED12 (from make_gene_bed.sh, UCSC gtfToGenePred + genePredToBed).
+# Giving it skips EAUTILS_GTF2BED, whose Perl script loads the whole GTF into RAM
+# and was killed (exit 137) under the 6 GB laptop cap. The BED only feeds RSeQC,
+# which does not run with skip_alignment, so it cannot change any result.
+gene_bed: /home/amac_work/projects/P1_rnaseq-flow/data/ref/gencode.v50.annotation.bed
 gencode: true
 trimmer: fastp
 skip_alignment: true
