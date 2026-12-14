@@ -147,7 +147,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `conf/gcp_batch.config`, `conf/slurm.config`, `singularity` profile. Config only, no cloud calls.
   - Files: `conf/`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow config -profile gcp_batch . > /dev/null && nextflow config -profile slurm,singularity . > /dev/null`
-- [ ] **M5-T03** — Google Cloud account, budget alert, runs (needs Aaron)
+- [!] **M5-T03** — Google Cloud account, budget alert, runs (needs Aaron) — BLOCKED: needs Aaron: create the Google Cloud project, billing and budget alert, then start the full index build and the Dataset A run on Batch (paid cloud runs, account setup)
   - Goal: full index build, Dataset A on Batch, optional Slurm-on-GCP run.
 - [ ] **M5-T04** — Cost and runtime write-up
   - Goal: `docs/cost_and_runtime.md` from real numbers Aaron gives (laptop vs Batch vs Slurm; decoy vs no decoy). If the numbers are not in the repo yet: BLOCKED (needs Aaron).
