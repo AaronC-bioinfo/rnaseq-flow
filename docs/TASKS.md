@@ -147,12 +147,18 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `conf/gcp_batch.config`, `conf/slurm.config`, `singularity` profile. Config only, no cloud calls.
   - Files: `conf/`, `nextflow.config`
   - Done when: `nextflow lint . && nextflow config -profile gcp_batch . > /dev/null && nextflow config -profile slurm,singularity . > /dev/null`
-- [!] **M5-T03** — Google Cloud account, budget alert, runs (needs Aaron) — BLOCKED: needs Aaron: create the Google Cloud project, billing and budget alert, then start the full index build and the Dataset A run on Batch (paid cloud runs, account setup)
+- [x] **M5-T03** — Google Cloud account, budget alert, runs (needs Aaron)
   - Goal: full index build, Dataset A on Batch, optional Slurm-on-GCP run.
   - Setup done 2026-12-14: project, $10 budget alert, Batch/Compute/Storage/Logging APIs, us-central1 bucket with a 7-day work/ cleanup rule, service account roles, `export NXF_CLOUDINFO_ENABLED=false` (Cloud Info machine selection is deprecated; Google Batch picks the machine). Project ID and bucket name stay out of Git.
   - Smoke-test cost 2026-12-14 (Billing → Reports, filter label `run`): smoke-test $0.01, smoke-test-2 $0.02, all paid by free-trial credit. Nearly all of it is spot E2 vCPU + RAM; boot disks, the 200 GB pd-standard scratch disk, external IPs and network were each < $0.01. Not in these numbers: bucket storage (no `run` label) and Network Intelligence Center (~$0.14 shown in the month's report, 100% discounted, counts every VM-hour).
   - Portability check 2026-12-14: `-profile docker,test` on the laptop (24 tasks, 1m 22s) vs `-profile gcp_batch,test` on Batch (smoke-test-2, 11m 44s for the 11 new tasks with -resume): all 6 `deseq2/*.tsv` outputs byte-identical (`cmp`), params.json differs only in `outdir`.
   - Inputs in the bucket 2026-12-21: `ref/` GRCh38 primary-assembly genome (845,635,028 bytes) and GENCODE v50 transcripts (208,192,467 bytes); `raw/airway/` 16 Dataset A FASTQs (21,723,731,678 bytes, 6m 42s upload). md5 verified: transcripts and FASTQs against the laptop copies, genome against the GENCODE release_50 MD5SUMS.
+  - Dataset A on Batch 2026-12-21: 40/40 tasks, 2h 24m 55s, 17.3 CPU hours requested (13.2 used), no retries or spot preemptions.
+  - Decoy-aware index 2026-12-21: 15m 26s, peak 17.0 GiB of 32 GiB, spot e2-standard-16, saved in `ref/salmon_2.12.0_gencode_v50_decoy/` (9 files, 10,499,912,813 bytes, crc32c verified).
+  - Decoys vs no decoys 2026-12-22: mapping rate 1.10 to 1.43 points lower; padj < 0.05 genes 3,748 vs 3,759, 3,525 shared, Jaccard 0.885, same direction 100%; Spearman log2FC 0.972; 7/7 known genes up.
+  - ZBTB16 2026-12-22: log2FC 7.47 with decoys vs 6.08 without (airway package 7.35): consistent with stray genomic reads in the untreated samples, not proven.
+  - Limit found 2026-12-22: CPUS-ALL-REGIONS = 16 vCPUs, 112 refused VM requests, so waiting for quota lengthened the run.
+  - Cost: still to read from Billing, label `run=dataset-a`. Optional Slurm run: skipped.
 - [ ] **M5-T04** — Cost and runtime write-up
   - Goal: `docs/cost_and_runtime.md` from real numbers Aaron gives (laptop vs Batch vs Slurm; decoy vs no decoy). If the numbers are not in the repo yet: BLOCKED (needs Aaron).
   - Files: `docs/cost_and_runtime.md`
