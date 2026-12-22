@@ -16,7 +16,9 @@ on two Nextflow versions: 26.04.0 (the oldest the pipeline allows) and 26.10.7.
 
 **Status:** work in progress. M2 done (QC + quantification: FastQC, fastp, Salmon, MultiQC).
 M3 done (gene level, differential expression, pathways: tximport, DESeq2 with apeglm, fgsea on the MSigDB Hallmark sets, HTML report),
-tested end to end on the test profile. M4 next (full run of the airway dataset).
+tested end to end on the test profile. M4 done (full airway run on the laptop, checked against the airway package and nf-core/rnaseq:
+[validation](docs/validation.md)). M5 done (same pipeline on Google Cloud Batch with a decoy-aware index, $0.58 for 8 samples:
+[cost and runtime](docs/cost_and_runtime.md)). M6 next (release v1.0.0).
 
 **Docs:** [output files](docs/output.md) · [containers](docs/containers.md)
 

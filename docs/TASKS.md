@@ -158,8 +158,8 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Decoys vs no decoys 2026-12-22: mapping rate 1.10 to 1.43 points lower; padj < 0.05 genes 3,748 vs 3,759, 3,525 shared, Jaccard 0.885, same direction 100%; Spearman log2FC 0.972; 7/7 known genes up.
   - ZBTB16 2026-12-22: log2FC 7.47 with decoys vs 6.08 without (airway package 7.35): consistent with stray genomic reads in the untreated samples, not proven.
   - Limit found 2026-12-22: CPUS-ALL-REGIONS = 16 vCPUs, 112 refused VM requests, so waiting for quota lengthened the run.
-  - Cost: still to read from Billing, label `run=dataset-a`. Optional Slurm run: skipped.
-- [ ] **M5-T04** — Cost and runtime write-up
+  - Cost 2026-12-22 (Billing → Reports, filter label `run=dataset-a`, before credits): $0.58 total, about $0.07 per sample, all paid by free-trial credit. Spot E2 vCPU 27.3 core-hours $0.36; spot E2 RAM 109.2 GiB-hours $0.19; balanced disk 0.17 GiB-months $0.02; external IPs 4.06 hours $0.01; standard disk, network and OS licence each < $0.01. Not in it: bucket storage (no `run` label). Optional Slurm run: skipped.
+- [x] **M5-T04** — Cost and runtime write-up (after 58298df)
   - Goal: `docs/cost_and_runtime.md` from real numbers Aaron gives (laptop vs Batch vs Slurm; decoy vs no decoy). If the numbers are not in the repo yet: BLOCKED (needs Aaron).
   - Files: `docs/cost_and_runtime.md`
   - Done when: `test -s docs/cost_and_runtime.md`
