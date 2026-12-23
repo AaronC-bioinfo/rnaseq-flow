@@ -13,7 +13,7 @@ the FASTQC module, docker profile, FASTQC nf-test, and CI running every nf-test 
 
 ---
 
-- [ ] **FIX-02** — Remote run fails: `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` from an empty folder stops at the samplesheet check (found 2026-12-22 on dd70bdc)
+- [x] **FIX-02** — Remote run fails: `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` from an empty folder stops at the samplesheet check (found 2026-12-22 on dd70bdc) (after 29b1ad7)
   - Goal: `assets/samplesheet_test.csv` has repo-relative FASTQ paths (`tests/data/...`); nf-schema checks them against the launch folder, so the test profile only works when run from the repo root. Make the test profile work from any folder (for example a test samplesheet with FASTQ URLs pinned to a commit, as nf-core does) without breaking the local nf-tests, then change the README Quick start back to the remote command.
   - Files: `assets/samplesheet_test.csv` and/or `conf/test.config`, `tests/` (+ snapshots if they change), `README.md`
   - Done when: `nextflow lint . && nf-test test tests --profile docker`, and after the push, `nextflow run AaronC-bioinfo/rnaseq-flow -r main -latest -profile test,docker` succeeds from an empty folder

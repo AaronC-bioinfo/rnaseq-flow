@@ -74,3 +74,16 @@ jobs:
 
       - name: Run nf-test (pipeline, module and subworkflow tests, in Docker)
         run: nf-test test tests modules subworkflows --profile docker --ci
+
+      # The README Quick start must work from any folder, not only from the repo root
+      # (FIX-02: repo-relative FASTQ paths once made it fail). Run the test profile from
+      # an empty folder outside the checkout and check that the report was written.
+      # One Nextflow version is enough for this check.
+      - name: Run the test profile from an empty folder (Quick start check)
+        if: matrix.nextflow == '26.10.7'
+        run: |
+          run_dir="$(mktemp -d)"
+          cd "$run_dir"
+          nextflow run "$GITHUB_WORKSPACE" -profile test,docker
+          test -s results/report/report.html
+          echo "report.html written in $run_dir/results/report/"

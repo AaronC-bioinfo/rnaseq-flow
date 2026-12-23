@@ -31,5 +31,6 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Google Batch runs at most 8 jobs at a time (`queueSize = 8`).
 
 ### Fixed
+- `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` now works from any folder: the test profile reads a samplesheet whose FASTQs are GitHub URLs pinned to one commit, and CI runs it from an empty folder (FIX-02).
 - `CAT_FASTA` stages each input in its own folder, so two inputs with the same file name no longer stop Nextflow 26.04.0 (FIX-01).
 - `SALMON_INDEX` on Google Batch no longer binds `/tmp` twice ("Duplicate mount point" in Docker).

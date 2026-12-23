@@ -28,19 +28,24 @@ unless FKBP5, a classic glucocorticoid target, goes up with dex. Today it is the
 
 ## Quick start
 
-You need: [Git](https://git-scm.com/), [Nextflow](https://www.nextflow.io/docs/latest/install.html) 26.04.0 or newer, and [Docker](https://docs.docker.com/get-docker/).
+You need: [Nextflow](https://www.nextflow.io/docs/latest/install.html) 26.04.0 or newer and [Docker](https://docs.docker.com/get-docker/).
+
+```bash
+nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker
+```
+
+- Nextflow fetches the pipeline from GitHub, and the test reads (4 airway samples, subsampled)
+  are downloaded from this repo on GitHub. Everything goes to `results/` in the folder you run it from.
+  From an empty folder on the development laptop it ran 24 tasks in 1m 36s (2026-12-22).
+- Open `results/report/report.html` to see the whole run on one page.
+
+To read or change the code, clone it and run it from the clone (this also needs [Git](https://git-scm.com/)):
 
 ```bash
 git clone https://github.com/AaronC-bioinfo/rnaseq-flow.git
 cd rnaseq-flow
 nextflow run . -profile test,docker
 ```
-
-- Runs the small test data that ships with the repo (4 airway samples, about 26 MB) and writes everything to `results/`.
-  On the development laptop it ran 24 tasks in 1m 25s (2026-12-22).
-- Open `results/report/report.html` to see the whole run on one page.
-- Run it from inside the cloned folder: the test samplesheet uses paths relative to the repo.
-  `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` from another folder does not work yet (see [Limitations](#limitations-and-next-steps)).
 
 ## Pipeline
 
@@ -176,8 +181,6 @@ Dataset A (8 samples, 21.72 GB of FASTQ), one run each. Details: [docs/cost_and_
 
 ## Limitations and next steps
 
-- **Quick start needs a clone.** The test samplesheet uses repo-relative paths, so running straight from GitHub
-  (`nextflow run AaronC-bioinfo/rnaseq-flow`) fails at the samplesheet check. A fix is planned.
 - **Paired-end reads only.**
 - **One dataset so far** (airway), one run per setup; no repeats.
 - **No decoys on the laptop:** a decoy-aware human index needed 17 GiB of memory on Batch, more than the ~7.5 GB the laptop gives WSL.
