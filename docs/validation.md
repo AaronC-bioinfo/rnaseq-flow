@@ -124,6 +124,8 @@ transcriptome-only index with no decoys, like ours), `--trimmer fastp --skip_ali
 `run_nfcore.sh` starts Nextflow from `analysis/validation/nfcore/` so our own `nextflow.config` is not
 merged into nf-core's. `--gene_bed` (made by `make_gene_bed.sh`) skips EAUTILS_GTF2BED, which ran out of
 memory twice; the BED only feeds RSeQC, which does not run with `--skip_alignment`.
+After the 2026-12-13 run, the absolute paths in `samplesheet_nfcore.csv` and `nfcore_params.yaml` were made relative to
+`analysis/validation/nfcore/` (checked with `run_nfcore.sh -preview`); nothing else changed.
 
 **Same DE step on both sides** (`analysis/validation/nfcore_compare.sh`). nf-core's per-sample
 `results_nfcore/salmon/<sample>/quant.sf` go through **our** `bin/tximport.R` and `bin/deseq2_de.R`, unchanged,
