@@ -13,6 +13,10 @@ the FASTQC module, docker profile, FASTQC nf-test, and CI running every nf-test 
 
 ---
 
+- [ ] **FIX-02** — Remote run fails: `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` from an empty folder stops at the samplesheet check (found 2026-12-22 on dd70bdc)
+  - Goal: `assets/samplesheet_test.csv` has repo-relative FASTQ paths (`tests/data/...`); nf-schema checks them against the launch folder, so the test profile only works when run from the repo root. Make the test profile work from any folder (for example a test samplesheet with FASTQ URLs pinned to a commit, as nf-core does) without breaking the local nf-tests, then change the README Quick start back to the remote command.
+  - Files: `assets/samplesheet_test.csv` and/or `conf/test.config`, `tests/` (+ snapshots if they change), `README.md`
+  - Done when: `nextflow lint . && nf-test test tests --profile docker`, and after the push, `nextflow run AaronC-bioinfo/rnaseq-flow -r main -latest -profile test,docker` succeeds from an empty folder
 - [x] **FIX-01** — CAT_FASTA duplicate-name test fails on Nextflow 26.04.0 (CI run 49214928216) (after 2718141)
   - Goal: the test 'same sequence name twice - fails' in `modules/local/cat_fasta/tests/main.nf.test` gives the same file (`sars_cov2.fa.gz`) twice. Nextflow 26.04.0 stops at staging ("input file name collision -- ... input/sars_cov2.fa.gz") before `cat_fasta.py` runs, so `errorReport` does not contain 'sequence name NC_045512.2 is in'. 26.10.7 stages it and passes. Make the duplicate-name check reachable on both versions (for example stage inputs as `input?/*` so each file gets its own folder, or give the test two differently named files with the same record) and keep the assertion on the script's own message.
   - Files: `modules/local/cat_fasta/main.nf` and/or `modules/local/cat_fasta/tests/main.nf.test` (+ snapshot if it changes)
@@ -169,7 +173,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: `CHANGELOG.md`, `CITATIONS.md` (every tool + datasets + MSigDB terms), `.pre-commit-config.yaml`, `lineage.enabled` for showcase runs.
   - Files: `CHANGELOG.md`, `CITATIONS.md`, `.pre-commit-config.yaml`, `nextflow.config`
   - Done when: `test -s CHANGELOG.md && test -s CITATIONS.md && nextflow lint .`
-- [ ] **M6-T02** — Final README
+- [x] **M6-T02** — Final README (after c2b8631)
   - Goal: README in the blueprint §15 order, headline figure in `results_showcase/`, numbers only from real runs.
   - Files: `README.md`, `results_showcase/`
   - Done when: `grep -q "Quick start" README.md`
