@@ -8,6 +8,8 @@ work/
 .nextflow/
 .nextflow.log*
 results/
+# Nextflow data lineage store (lineage.enabled in the test_full profile)
+.lineage/
 
 # nf-core/rnaseq secondary check (M4-T08)
 results_nfcore/

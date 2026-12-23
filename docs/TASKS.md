@@ -165,7 +165,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Done when: `test -s docs/cost_and_runtime.md`
 
 ## M6 — Release v1.0.0
-- [ ] **M6-T01** — Project hygiene files
+- [x] **M6-T01** — Project hygiene files (after dd70bdc)
   - Goal: `CHANGELOG.md`, `CITATIONS.md` (every tool + datasets + MSigDB terms), `.pre-commit-config.yaml`, `lineage.enabled` for showcase runs.
   - Files: `CHANGELOG.md`, `CITATIONS.md`, `.pre-commit-config.yaml`, `nextflow.config`
   - Done when: `test -s CHANGELOG.md && test -s CITATIONS.md && nextflow lint .`

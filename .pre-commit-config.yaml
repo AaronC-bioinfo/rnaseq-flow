@@ -1,0 +1,32 @@
+# Checks that run before every commit (install once: pip install pre-commit==4.7.0; pre-commit install).
+# Run on every file by hand: pre-commit run --all-files
+minimum_pre_commit_version: "4.7.0"
+
+# Never touch these: nf-test snapshots, test data, the stored MSigDB gene sets
+# and the saved validation outputs must stay byte-for-byte as they are.
+exclude: |
+  (?x)^(
+    .*\.nf\.test\.snap|
+    tests/data/.*|
+    assets/.*\.gmt|
+    analysis/validation/output/.*
+  )$
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+
+  - repo: local
+    hooks:
+      - id: nextflow-lint
+        name: nextflow lint
+        entry: nextflow lint .
+        language: system
+        files: \.(nf|config)$
+        pass_filenames: false
