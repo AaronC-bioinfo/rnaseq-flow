@@ -5,6 +5,7 @@ output:
     toc: true
     toc_float: false
     self_contained: true
+    mathjax: null
     df_print: kable
 params:
   settings: "report_params.json"
