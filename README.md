@@ -18,6 +18,8 @@ and all 7 known glucocorticoid response genes go up; ZBTB16 has the smallest adj
 Made by [`analysis/showcase/volcano_dataset_a.R`](analysis/showcase/volcano_dataset_a.R); top genes in
 [`results_showcase/top_genes_dataset_a.tsv`](results_showcase/top_genes_dataset_a.tsv).*
 
+[Full Dataset A report](https://aaronc-bioinfo.github.io/rnaseq-flow/) (made with 0.1.0dev, before v1.0.0).
+
 ## Why it exists next to nf-core/rnaseq
 
 It is not a replacement. It is a pipeline I wrote
@@ -200,7 +202,7 @@ Dataset A (8 samples, 21.72 GB of FASTQ), one run each. Details: [docs/cost_and_
 - **No decoys on the laptop:** a decoy-aware human index needed 17 GiB of memory on Batch, more than the ~7.5 GB the laptop gives WSL.
 - **Slurm and Singularity profiles exist but were never run.**
 - The gene sets are human (MSigDB Hallmark, gene symbols).
-- Next: a v1.0.0 release with a Zenodo DOI, then a second dataset (v1.1.0).
+- Next: a second dataset (v1.1.0).
 
 ## Citations and licence
 
