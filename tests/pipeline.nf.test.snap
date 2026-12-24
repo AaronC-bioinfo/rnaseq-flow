@@ -95,7 +95,7 @@
                 "  bioconductor-tximport: \"1.38.2\"",
                 "  r-base: \"4.5.3\"",
                 "Workflow:",
-                "  rnaseq-flow: \"0.1.0dev\""
+                "  rnaseq-flow: \"1.0.0\""
             ]
         ],
         "timestamp": "2026-12-13T23:47:09.313222169",

@@ -10,7 +10,7 @@ build command (a text file SALMON_INDEX writes; unknown for a prebuilt index).
         --build-command salmon_index_command.txt \\
         --file 'transcripts=transcripts.fa.gz=https://.../transcripts.fa.gz' \\
         --file 'genome=genome.fa.gz=gs://bucket/genome.fa.gz' \\
-        --index-source 'built by PREPARE_REFERENCE' --pipeline 'rnaseq-flow 0.1.0dev'
+        --index-source 'built by PREPARE_REFERENCE' --pipeline 'rnaseq-flow 1.0.0'
 
 --file is ROLE=STAGED_FILE=SOURCE (split at the first two '=', so a URL may contain '=').
 Keys are written sorted, so the same inputs give the same file apart from "created".

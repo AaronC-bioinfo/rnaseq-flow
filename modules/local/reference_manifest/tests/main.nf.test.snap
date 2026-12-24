@@ -54,7 +54,7 @@
                 ],
                 "index_type": "decoy-aware (genome decoys)",
                 "name": "rnaseq-flow Salmon reference",
-                "pipeline": "AaronC-bioinfo/rnaseq-flow 0.1.0dev"
+                "pipeline": "AaronC-bioinfo/rnaseq-flow 1.0.0"
             },
             {
                 "decoy_seq_hash": "9d256ebdd55f05efb6b5aa9b0c8695546c0f62e9ded4a48edc1b829c967d7eec",
