@@ -10,8 +10,8 @@
         "properties": {
             "sample": {
                 "type": "string",
-                "pattern": "^\\S+$",
-                "errorMessage": "Sample name is required and cannot contain spaces",
+                "pattern": "^[A-Za-z0-9._-]+$",
+                "errorMessage": "Sample name may contain only letters, digits, '.', '_' and '-' (it is used in file names and shell commands)",
                 "meta": ["id"]
             },
             "fastq_1": {
@@ -36,14 +36,14 @@
             },
             "condition": {
                 "type": "string",
-                "pattern": "^\\S+$",
-                "errorMessage": "Condition is required and cannot contain spaces",
+                "pattern": "^[A-Za-z0-9_.]+$",
+                "errorMessage": "Condition may contain only letters, digits, '_' and '.' (DESeq2 changes other characters, e.g. '-' to '.', in its coefficient names)",
                 "meta": ["condition"]
             },
             "donor": {
                 "type": "string",
-                "pattern": "^\\S+$",
-                "errorMessage": "Donor is required and cannot contain spaces",
+                "pattern": "^[A-Za-z0-9_.]+$",
+                "errorMessage": "Donor may contain only letters, digits, '_' and '.' (DESeq2 changes other characters, e.g. '-' to '.', in its coefficient names)",
                 "meta": ["donor"]
             }
         },

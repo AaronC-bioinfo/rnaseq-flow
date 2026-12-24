@@ -92,13 +92,14 @@ nextflow run . -profile docker \
 
 | Column | What it holds |
 |---|---|
-| `sample` | sample name, no spaces |
+| `sample` | sample name: letters, digits, `.`, `_` and `-` only |
 | `fastq_1`, `fastq_2` | read 1 and read 2 FASTQ, ending in `.fastq.gz` or `.fq.gz` |
 | `strandedness` | `auto`, `forward`, `reverse` or `unstranded` |
-| `condition` | the group to compare (at least 2 levels) |
-| `donor` | donor or batch, for paired designs |
+| `condition` | the group to compare (at least 2 levels); letters, digits, `_` and `.` only |
+| `donor` | donor or batch, for paired designs; letters, digits, `_` and `.` only |
 
 Example: [`assets/samplesheet_test.csv`](assets/samplesheet_test.csv).
+The design and the contrasts are checked against the samplesheet before any step runs.
 
 **Key parameters** (all of them, with checks: [`nextflow_schema.json`](nextflow_schema.json)):
 

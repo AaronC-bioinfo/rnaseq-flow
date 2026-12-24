@@ -114,8 +114,8 @@
                     "type": "number",
                     "default": 0.05,
                     "exclusiveMinimum": 0,
-                    "maximum": 1,
-                    "description": "FDR level for BH-adjusted p-values (DESeq2) and the fgsea summary.",
+                    "exclusiveMaximum": 1,
+                    "description": "FDR level for BH-adjusted p-values (DESeq2) and the fgsea summary; between 0 and 1, both excluded.",
                     "fa_icon": "fas fa-percentage"
                 },
                 "lfc_threshold": {

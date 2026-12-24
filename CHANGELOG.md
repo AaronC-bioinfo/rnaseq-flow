@@ -30,9 +30,15 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `SALMON_INDEX` on Google Batch gets an attached 200 GB pd-standard disk for its scratch folder.
 - Google Batch runs at most 8 jobs at a time (`queueSize = 8`).
 - Raw FastQC reports are named by sample: `fastqc/raw/<sample>_{1,2}_fastqc.*` (they were named after the FASTQ file). Trimmed names are unchanged.
+- Samplesheet: `sample` may contain only letters, digits, `.`, `_` and `-`; `condition` and `donor` only letters, digits, `_` and `.`.
+- `--alpha` must be below 1 (it could be 1, which `deseq2_de.R` refused only after quantification).
+- `--contrasts` and `--design` are checked against the samplesheet before any process runs, with the same messages as `deseq2_de.R`.
 
 ### Fixed
 - `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` now works from any folder: the test profile reads a samplesheet whose FASTQs are GitHub URLs pinned to one commit, and CI runs it from an empty folder (FIX-02).
 - `CAT_FASTA` stages each input in its own folder, so two inputs with the same file name no longer stop Nextflow 26.04.0 (FIX-01).
 - `SALMON_INDEX` on Google Batch no longer binds `/tmp` twice ("Duplicate mount point" in Docker).
 - Two samples whose FASTQs have the same file name in different folders no longer overwrite each other's FastQC reports, and MultiQC keeps both.
+- A `condition` or `donor` level with a dash (`dex-high`) no longer fails in `DESEQ2_DE` ("coefficient … not found"): the schema stops it, and `deseq2_de.R` uses the coefficient name DESeq2 makes.
+- Contrast values `yes` / `no` (and numbers such as `1.10`) are read as the text in the file, not as `TRUE` / `FALSE` or `1.1`.
+- `--salmon_index` pointing at a folder without `info.json` stops with a clear message instead of a Java error.

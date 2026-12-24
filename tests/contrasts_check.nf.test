@@ -1,0 +1,172 @@
+// --contrasts and --design are checked against the samplesheet at the start of the run,
+// before any process: a mistake must not wait for Salmon and tximport to finish and
+// then fail inside DESEQ2_DE. The messages are the same as in bin/deseq2_de.R.
+// No reference is given: a bad contrast or design must stop the run before the
+// reference is even asked for, with 0 tasks run.
+
+// Write a samplesheet into the test's launchDir: one row per [sample, condition, donor],
+// reads from tests/data/ (absolute paths, as nf-test runs from its own folder).
+def writeSheet = { projectRoot, testLaunchDir, String name, List rows ->
+    def lines = ["sample,fastq_1,fastq_2,strandedness,condition,donor"]
+    rows.each { r ->
+        lines << "${r[0]},${projectRoot}/tests/data/${r[0]}_R1.fastq.gz,${projectRoot}/tests/data/${r[0]}_R2.fastq.gz,auto,${r[1]},${r[2]}"
+    }
+    def f = new File("${testLaunchDir}", name)
+    f.parentFile.mkdirs()
+    f.text = lines.join('\n') + '\n'
+    return f.absolutePath
+}
+
+// Write a contrasts YAML (the text as given) into the test's launchDir
+def writeYaml = { testLaunchDir, String name, String text ->
+    def f = new File("${testLaunchDir}", name)
+    f.parentFile.mkdirs()
+    f.text = text
+    return f.absolutePath
+}
+
+// The 4 test samples: 2 donors x untreated/dex
+def FOUR = [
+    ['SRR1039508', 'untreated', 'N61311'], ['SRR1039509', 'dex', 'N61311'],
+    ['SRR1039512', 'untreated', 'N052611'], ['SRR1039513', 'dex', 'N052611']
+]
+
+def DEX_VS_UNTREATED = """\
+contrasts:
+  - id: dex_vs_untreated
+    variable: condition
+    target: dex
+    reference: untreated
+"""
+
+nextflow_pipeline {
+
+    name "main.nf: --contrasts and --design checked before any process"
+    script "../main.nf"
+
+    test("design variable that is not a samplesheet column fails") {
+        when {
+            params {
+                input     = writeSheet(projectDir, launchDir, "sheet.csv", FOUR)
+                contrasts = writeYaml(launchDir, "contrasts.yml", DEX_VS_UNTREATED)
+                design    = '~ batch + condition'
+            }
+        }
+        then {
+            def out = (workflow.stdout + workflow.stderr).join("\n")
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert out.contains("design variables not in the samplesheet: batch") }
+            )
+        }
+    }
+
+    test("design variable with one level fails") {
+        when {
+            params {
+                // every sample from the same donor
+                input     = writeSheet(projectDir, launchDir, "sheet.csv", FOUR.collect { r -> [r[0], r[1], 'D1'] })
+                contrasts = writeYaml(launchDir, "contrasts.yml", DEX_VS_UNTREATED)
+                design    = '~ donor + condition'
+            }
+        }
+        then {
+            def out = (workflow.stdout + workflow.stderr).join("\n")
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert out.contains("design variable 'donor' has only one level") }
+            )
+        }
+    }
+
+    test("contrast variable that is not in the design fails") {
+        when {
+            params {
+                input     = writeSheet(projectDir, launchDir, "sheet.csv", FOUR)
+                contrasts = writeYaml(launchDir, "contrasts.yml", """\
+contrasts:
+  - id: by_donor
+    variable: donor
+    target: N61311
+    reference: N052611
+""")
+                design    = '~ condition'
+            }
+        }
+        then {
+            def out = (workflow.stdout + workflow.stderr).join("\n")
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert out.contains("contrast 'by_donor': variable 'donor' is not in the design") }
+            )
+        }
+    }
+
+    test("target that is not a level fails") {
+        when {
+            params {
+                input     = writeSheet(projectDir, launchDir, "sheet.csv", FOUR)
+                contrasts = writeYaml(launchDir, "contrasts.yml", DEX_VS_UNTREATED.replace('target: dex', 'target: dexx'))
+                design    = '~ donor + condition'
+            }
+        }
+        then {
+            def out = (workflow.stdout + workflow.stderr).join("\n")
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert out.contains("contrast 'dex_vs_untreated': target 'dexx' is not a level of 'condition' (levels: dex, untreated)") }
+            )
+        }
+    }
+
+    test("target equal to reference fails") {
+        when {
+            params {
+                input     = writeSheet(projectDir, launchDir, "sheet.csv", FOUR)
+                contrasts = writeYaml(launchDir, "contrasts.yml", DEX_VS_UNTREATED.replace('target: dex', 'target: untreated'))
+                design    = '~ donor + condition'
+            }
+        }
+        then {
+            def out = (workflow.stdout + workflow.stderr).join("\n")
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert out.contains("contrast 'dex_vs_untreated': target equals reference") }
+            )
+        }
+    }
+
+    // YAML 1.1 reads yes / no as true / false. The contrast fields are read as text, so
+    // levels named "yes" and "no" pass the check; the run then stops at the next check
+    // (no reference given), still before any process.
+    test("levels yes and no are read as text") {
+        when {
+            params {
+                input     = writeSheet(projectDir, launchDir, "sheet.csv", FOUR.collect { r -> [r[0], r[1] == 'dex' ? 'yes' : 'no', r[2]] })
+                contrasts = writeYaml(launchDir, "contrasts.yml", """\
+contrasts:
+  - id: yes_vs_no
+    variable: condition
+    target: yes
+    reference: no
+""")
+                design    = '~ donor + condition'
+            }
+        }
+        then {
+            def out = (workflow.stdout + workflow.stderr).join("\n")
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert !out.contains("contrast 'yes_vs_no'") },
+                { assert out.contains("Please give a reference: --transcript_fasta") }
+            )
+        }
+    }
+
+}
