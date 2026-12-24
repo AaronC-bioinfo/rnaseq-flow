@@ -75,6 +75,39 @@ nextflow_process {
         }
     }
 
+    // The samplesheet's strandedness column sets --libType (Salmon docs, "Fragment library
+    // types"): auto -> A (detect), forward -> ISF, reverse -> ISR, unstranded -> IU.
+    // Salmon writes the command it got into cmd_info.json, so read --libType back from there.
+    test("paired-end - strandedness sets libType") {
+
+        when {
+            process {
+                """
+                input[0] = channel.of('auto', 'forward', 'reverse', 'unstranded').map { s ->
+                    [
+                        [ id: 'SRR1039508_' + s, strandedness: s ],
+                        [
+                            file("${projectDir}/tests/data/SRR1039508_R1.fastq.gz", checkIfExists: true),
+                            file("${projectDir}/tests/data/SRR1039508_R2.fastq.gz", checkIfExists: true)
+                        ]
+                    ]
+                }
+                input[1] = SALMON_INDEX.out.index
+                """
+            }
+        }
+
+        then {
+            def libTypes = process.out.results.collectEntries { meta, dir ->
+                [ (meta.strandedness): path("${dir}/cmd_info.json").json.libType ]
+            }
+            assertAll(
+                { assert process.success },
+                { assert libTypes == [ auto: 'A', forward: 'ISF', reverse: 'ISR', unstranded: 'IU' ] }
+            )
+        }
+    }
+
     test("paired-end - stub") {
 
         options "-stub"

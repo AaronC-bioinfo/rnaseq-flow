@@ -99,7 +99,7 @@ Versions are the ones the pipeline runs (see [docs/containers.md](docs/container
   da Veiga Leprevost F, et al. BioContainers: an open-source and community-driven framework for software standardization.
   *Bioinformatics* 33(16), 2580–2582 (2017). https://doi.org/10.1093/bioinformatics/btx192
 - **Bioconda** (the packages behind the BioContainers and Seqera images)
-  The Bioconda Team. Bioconda: sustainable and comprehensive software distribution for the life sciences.
+  Grüning B, Dale R, Sjödin A, Chapman BA, Rowe J, Tomkins-Tinch CH, Valieris R, Köster J; The Bioconda Team. Bioconda: sustainable and comprehensive software distribution for the life sciences.
   *Nature Methods* 15, 475–476 (2018). https://doi.org/10.1038/s41592-018-0046-7
 - **Seqera Containers** (the shared R image and the validation image). No paper. https://seqera.io/containers/
 - **Rocker** (`rocker/verse` report image)

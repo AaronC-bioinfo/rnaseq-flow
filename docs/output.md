@@ -95,7 +95,8 @@ this yet: it comes with the viral-load step for Dataset B (M7).
 
 Transcript-level quantification with selective alignment against a **decoy-aware** index
 (transcripts + the genome as decoys, `-k 31`, GENCODE names cut at the first `|`).
-Quantification settings: `--libType A` (library type detected automatically), `--validateMappings`, `--gcBias`, `--seqBias`.
+Quantification settings: `--libType` from the samplesheet's `strandedness` column (`auto` → `A`, Salmon detects
+the library type; `forward` → `ISF`; `reverse` → `ISR`; `unstranded` → `IU`), `--validateMappings`, `--gcBias`, `--seqBias`.
 
 | Path | What it is |
 |---|---|

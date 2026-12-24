@@ -94,12 +94,25 @@ nextflow run . -profile docker \
 |---|---|
 | `sample` | sample name: letters, digits, `.`, `_` and `-` only |
 | `fastq_1`, `fastq_2` | read 1 and read 2 FASTQ, ending in `.fastq.gz` or `.fq.gz` |
-| `strandedness` | `auto`, `forward`, `reverse` or `unstranded` |
+| `strandedness` | `auto` (Salmon detects it), `forward`, `reverse` or `unstranded`; sets Salmon's `--libType` (`A`, `ISF`, `ISR`, `IU`) |
 | `condition` | the group to compare (at least 2 levels); letters, digits, `_` and `.` only |
 | `donor` | donor or batch, for paired designs; letters, digits, `_` and `.` only |
 
 Example: [`assets/samplesheet_test.csv`](assets/samplesheet_test.csv).
 The design and the contrasts are checked against the samplesheet before any step runs.
+
+**Resources.** Outside the `test` profile a step can ask for up to **4 CPUs and 6 GB of memory**
+(the caps in [`conf/base.config`](conf/base.config); `test_full` allows 8 CPUs). Nextflow lowers bigger requests to these caps.
+On a smaller machine, lower the caps with your own config file and pass it with `-c`:
+
+```groovy
+// small.config
+process.resourceLimits = [cpus: 2, memory: 4.GB, time: 24.h]
+```
+
+```bash
+nextflow run . -profile docker -c small.config --input samplesheet.csv ...
+```
 
 **Key parameters** (all of them, with checks: [`nextflow_schema.json`](nextflow_schema.json)):
 
