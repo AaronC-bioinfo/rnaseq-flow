@@ -41,8 +41,9 @@ workflow {
         error("Please give a samplesheet: --input <file.csv>")
     }
 
-    // Samplesheet first, so a bad sheet fails with its own message.
-    INPUT_CHECK(params.input)
+    // Samplesheet first, so a bad sheet fails with its own message. With --contrasts the
+    // design and contrasts are checked against it here too, before any process runs.
+    INPUT_CHECK(params.input, params.design, params.contrasts)
 
     if (!params.transcript_fasta) {
         error("Please give a reference: --transcript_fasta <transcripts.fa(.gz)> [--genome_fasta <genome.fa(.gz)> for decoys]")
@@ -223,9 +224,14 @@ workflow {
     pipeline_info  = ch_software_versions.mix(ch_params_json)
 }
 
-// A prebuilt Salmon index folder → the label used in the log and the report
+// A prebuilt Salmon index folder → the label used in the log and the report.
+// Every index salmon builds has info.json; a folder without it is not an index.
 def salmonIndexType(index) {
-    def info = new groovy.json.JsonSlurper().parseText(index.resolve('info.json').text)
+    def info_json = index.resolve('info.json')
+    if (!info_json.exists()) {
+        error("--salmon_index ${index}: no info.json in this folder, so it is not a Salmon index. Give the folder that 'salmon index' wrote (it holds info.json, versionInfo.json and the index files).")
+    }
+    def info = new groovy.json.JsonSlurper().parseText(info_json.text)
     return (info.num_decoys ?: 0) > 0
         ? 'decoy-aware (genome decoys), prebuilt'
         : 'transcriptome only (no decoys), prebuilt'

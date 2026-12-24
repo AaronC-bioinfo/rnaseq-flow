@@ -7,7 +7,7 @@ with `-profile test_full`. Both runs used Nextflow 26.10.7 and Salmon 2.12.0.
 
 - **Cost on Google Cloud: $0.58 for the whole run, about $0.07 per sample** (before credits; paid by free-trial credit).
   95% of it is spot VM CPU and memory.
-- **Batch took 2h 24m 55s, the laptop 1h 2m 35s** (Batch 2.3× slower in wall time).
+- **Batch took 2h 24m 55s, the laptop 1h 2m 37s** (Batch 2.3× slower in wall time).
   This is not a pure speed test: the two runs used different Salmon indexes (Batch had decoys).
 - **Most of the Batch time was waiting, not computing:** 75% of all task time was spent not computing, mostly waiting for a VM.
   A project-wide limit of 16 vCPUs (CPUS-ALL-REGIONS) refused 112 VM requests.
@@ -24,7 +24,7 @@ with `-profile test_full`. Both runs used Nextflow 26.10.7 and Salmon 2.12.0.
 | Salmon index | transcripts only (no decoys) | transcripts + GRCh38 primary assembly as decoys |
 | Tasks | 39, all completed | 40, all completed (the extra one is REFERENCE_MANIFEST) |
 | Retries / spot preemptions | 0 / — | 0 / 0 |
-| Wall time | **1h 2m 35s** | **2h 24m 55s** |
+| Wall time | **1h 2m 37s** | **2h 24m 55s** |
 | Tasks' own run time, added up | 1h 1m 59s | 3h 19m 34s |
 | Most tasks running at the same time | 1 | 4 |
 | CPU hours requested (Nextflow report) | 4.9 | 17.3 |
@@ -32,8 +32,11 @@ with `-profile test_full`. Both runs used Nextflow 26.10.7 and Salmon 2.12.0.
 | vCPU hours billed | — | 27.3 |
 | Cost | no cloud bill (electricity not measured) | **$0.58** before credits |
 
-Sources: `execution_report.html` and `execution_trace.txt` of each run; machine types from the
+Sources: Batch: `execution_report.html` and `execution_trace.txt` of its run. Laptop: `nextflow log` (the run history
+and task cache), saved as `results/pipeline_info/trace_rebuilt_from_cache.tsv`. Machine types from the
 Compute Engine audit log; billing from Billing → Reports.
+The laptop run's own execution report, timeline, trace and DAG were overwritten on 2026-12-22 by a later
+`nextflow run . --help` in the same folder, so its numbers now come from Nextflow's run history and task cache.
 
 ## Cost breakdown (Batch run)
 

@@ -1,0 +1,6 @@
+# yes / no are booleans in YAML 1.1; deseq2_de.R must read them as the text levels
+contrasts:
+  - id: yes_vs_no
+    variable: condition
+    target: yes
+    reference: no

@@ -114,7 +114,9 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert html.contains('rnaseq-flow QC report') },
-                { assert fastqcSamples == [ 'SRR1039508_R1', 'SRR1039508_R2' ] },
+                // FASTQC names reads <sample>_<n>, so raw and trimmed rows have the same names;
+                // each FastQC copy has its own table and section
+                { assert fastqcSamples == [ 'SRR1039508_1', 'SRR1039508_2' ] },
                 { assert trimmedSamples == [ 'SRR1039508_1', 'SRR1039508_2' ] },
                 { assert fastpSamples == [ 'SRR1039508' ] },
                 { assert salmonSamples == [ 'SRR1039508' ] },

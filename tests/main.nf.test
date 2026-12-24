@@ -134,4 +134,47 @@ nextflow_pipeline {
         }
     }
 
+    // DESeq2 turns "dex-high" into "dex.high" in its coefficient names, so a dash in a
+    // condition or donor once failed deep inside DESEQ2_DE. The schema now stops it first.
+    test("condition with a dash fails") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "tests/samplesheets/dash_condition.csv")
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            def entries = lines.findAll { line -> line.contains("-> Entry") }
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert entries.size() == 1 },
+                { assert entries.any { line -> line.contains("Condition may contain only letters, digits, '_' and '.'") } }
+            )
+        }
+    }
+
+    // Sample names go into shell commands and file names: only letters, digits, . _ -
+    test("sample name with a slash fails") {
+
+        when {
+            params {
+                input = absoluteSheet(projectDir, launchDir, "tests/samplesheets/bad_sample_name.csv")
+            }
+        }
+
+        then {
+            def lines = (workflow.stdout + workflow.stderr).join("\n").readLines()
+            def entries = lines.findAll { line -> line.contains("-> Entry") }
+            assertAll(
+                { assert workflow.failed },
+                { assert workflow.trace.tasks().size() == 0 },
+                { assert entries.size() == 1 },
+                { assert entries.any { line -> line.contains("Sample name may contain only letters, digits, '.', '_' and '-'") } }
+            )
+        }
+    }
+
 }

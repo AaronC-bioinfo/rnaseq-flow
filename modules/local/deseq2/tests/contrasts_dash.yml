@@ -1,0 +1,6 @@
+# A level with a dash: DESeq2 names the coefficient condition_dex.high_vs_untreated
+contrasts:
+  - id: dexhigh_vs_untreated
+    variable: condition
+    target: dex-high
+    reference: untreated

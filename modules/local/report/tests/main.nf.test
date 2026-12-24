@@ -121,7 +121,8 @@ nextflow_process {
 
         when {
             process {
-                reportInputs(projectDir, "'FKBP5,TSC22D3,DUSP1,KLF15,PER1,ZBTB16'")
+                // NOT_A_GENE is not in the results: the report must name it, not skip it silently
+                reportInputs(projectDir, "'FKBP5,TSC22D3,DUSP1,KLF15,PER1,ZBTB16,NOT_A_GENE'")
             }
         }
 
@@ -156,6 +157,10 @@ nextflow_process {
                 // DE: FKBP5 is in the top-genes table, the known genes were the labels
                 { assert has('FKBP5') },
                 { assert has('the known genes given with') },
+                // --report_genes names that are not in the DE table are listed: NOT_A_GENE, and
+                // ZBTB16, which is not in the mini test reference (tests/data/ref)
+                // (pandoc may wrap the line, so any white space between the names)
+                { assert (html =~ /Not in the results for this contrast: ZBTB16,\s+NOT_A_GENE/).find() },
                 // pathways and the versions table, plus REPORT's own rows
                 { assert has('HALLMARK_P53_PATHWAY') },
                 { assert ['rnaseq-flow', 'r-rmarkdown', 'pandoc'].findAll { s -> !has(s) } == [] },

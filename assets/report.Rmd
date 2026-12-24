@@ -147,6 +147,9 @@ knitr::kable(de_sum[, intersect(c("contrast", "target", "reference", "genes_in",
 for (f in de_files) {
     id <- contrast_id(f, ".deseq2_results.tsv")
     de <- read_tsv(f)
+    # --report_genes names that are not in this table at all (misspelt, not in the reference,
+    # or removed by the DESeq2 pre-filter)
+    not_found <- setdiff(label_genes, de$gene_name)
     cat("\n\n### ", id, "\n\n", sep = "")
 
     # Volcano: shrunken log2FC (apeglm) against the unshrunken Wald p-value
@@ -169,6 +172,9 @@ for (f in de_files) {
     print(p)
     cat("\n\nLabelled:", if (length(label_genes) > 0 && any(de$gene_name %in% label_genes))
         "the known genes given with `--report_genes`." else "the 10 genes with the smallest padj.", "\n\n")
+    if (length(not_found) > 0) {
+        cat("**Not in the results for this contrast: ", paste(not_found, collapse = ", "), "**\n\n", sep = "")
+    }
 
     top <- head(de[!is.na(de$padj), ], 15)
     print(knitr::kable(data.frame(

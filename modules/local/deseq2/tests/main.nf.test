@@ -128,6 +128,71 @@ nextflow_process {
         }
     }
 
+    // The samplesheet schema forbids dashes in condition and donor, but deseq2_de.R can
+    // also be run alone: it must find the coefficient under the name DESeq2 gives it
+    // (condition_dex.high_vs_untreated: make.names turns "-" into ".").
+    test("level with a dash (dex-high)") {
+
+        when {
+            process {
+                """
+                input[0] = TXIMPORT.out.rds
+                input[1] = file("${projectDir}/modules/local/deseq2/tests/samplesheet_dash.csv", checkIfExists: true)
+                input[2] = file("${projectDir}/modules/local/deseq2/tests/contrasts_dash.yml", checkIfExists: true)
+                input[3] = TX2GENE.out.tsv
+                input[4] = '~ donor + condition'
+                input[5] = 0.05
+                input[6] = 0
+                """
+            }
+        }
+
+        then {
+            def res = process.success ? path(process.out.results[0]).readLines().collect { it.split('\t', -1) as List } : []
+            def fkbp5 = res.find { it[1] == 'FKBP5' }
+            def summary = process.success ? path(process.out.summary[0]).readLines().collect { it.split('\t', -1) as List } : []
+            assertAll(
+                { assert process.success },
+                { assert new File(process.out.results[0].toString()).name == 'dexhigh_vs_untreated.deseq2_results.tsv' },
+                // the summary keeps the level as written in the samplesheet
+                { assert summary[1][summary[0].indexOf('target')] == 'dex-high' },
+                { assert (fkbp5[res[0].indexOf('log2FoldChange')] as double) > 0 }
+            )
+        }
+    }
+
+    // YAML 1.1 reads yes / no as true / false: deseq2_de.R reads all four contrast fields
+    // as text, so levels named "yes" and "no" work.
+    test("levels yes and no") {
+
+        when {
+            process {
+                """
+                input[0] = TXIMPORT.out.rds
+                input[1] = file("${projectDir}/modules/local/deseq2/tests/samplesheet_yes_no.csv", checkIfExists: true)
+                input[2] = file("${projectDir}/modules/local/deseq2/tests/contrasts_yes_no.yml", checkIfExists: true)
+                input[3] = TX2GENE.out.tsv
+                input[4] = '~ donor + condition'
+                input[5] = 0.05
+                input[6] = 0
+                """
+            }
+        }
+
+        then {
+            def res = process.success ? path(process.out.results[0]).readLines().collect { it.split('\t', -1) as List } : []
+            def fkbp5 = res.find { it[1] == 'FKBP5' }
+            def summary = process.success ? path(process.out.summary[0]).readLines().collect { it.split('\t', -1) as List } : []
+            assertAll(
+                { assert process.success },
+                { assert new File(process.out.results[0].toString()).name == 'yes_vs_no.deseq2_results.tsv' },
+                { assert summary[1][summary[0].indexOf('target')] == 'yes' },
+                { assert summary[1][summary[0].indexOf('reference')] == 'no' },
+                { assert (fkbp5[res[0].indexOf('log2FoldChange')] as double) > 0 }
+            )
+        }
+    }
+
     test("four samples - stub") {
 
         options "-stub"

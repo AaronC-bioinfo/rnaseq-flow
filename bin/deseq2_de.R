@@ -42,7 +42,7 @@ Outputs
   deseq2_dds.rds            the fitted DESeqDataSet
 "
 
-script_version <- "1.0.0"
+script_version <- "1.1.0"
 
 stop_quietly <- function(msg) {
     cat("ERROR: ", msg, "\n\n", usage, sep = "", file = stderr())
@@ -134,9 +134,24 @@ if (length(not_columns)) {
 for (v in design_vars) {
     coldata[[v]] <- factor(coldata[[v]])
     if (nlevels(coldata[[v]]) < 2) stop_quietly(paste0("design variable '", v, "' has only one level"))
+    # DESeq2 makes coefficient names with make.names ("dex-high" -> "dex.high"), so two
+    # levels that differ only in such characters would get the same coefficient.
+    clash <- levels(coldata[[v]])[duplicated(make.names(levels(coldata[[v]]))) |
+                                  duplicated(make.names(levels(coldata[[v]])), fromLast = TRUE)]
+    if (length(clash)) {
+        stop_quietly(paste0("design variable '", v, "': levels ", paste(clash, collapse = ", "),
+                            " get the same DESeq2 coefficient name; rename them"))
+    }
 }
 
-contrasts <- yaml::read_yaml(opts$contrasts)$contrasts
+# Every scalar is read as the text written in the file: YAML 1.1 would otherwise turn
+# yes / no into TRUE / FALSE, 007 into 7 and 1.10 into 1.1, and those are not the levels.
+as_text <- function(x) x
+text_types <- c("int", "int#oct", "int#hex", "int#base60", "int#na", "float", "float#fix",
+                "float#exp", "float#base60", "float#inf", "float#neginf", "float#nan", "float#na",
+                "bool#yes", "bool#no", "bool#na", "null")
+contrasts <- yaml::read_yaml(opts$contrasts,
+                             handlers = setNames(rep(list(as_text), length(text_types)), text_types))$contrasts
 if (!length(contrasts)) stop_quietly(paste(opts$contrasts, "has no 'contrasts' list"))
 for (k in seq_along(contrasts)) {
     ct <- contrasts[[k]]
@@ -214,7 +229,9 @@ for (ct in contrasts) {
     d <- dds
     d[[ct$variable]] <- relevel(d[[ct$variable]], ref = ct$reference)
     d <- nbinomWaldTest(d, quiet = TRUE)
-    coef <- paste0(ct$variable, "_", ct$target, "_vs_", ct$reference)
+    # The name DESeq2 gives the coefficient: make.names turns characters that R does not
+    # allow in names into "." (condition "dex-high" -> condition_dex.high_vs_untreated).
+    coef <- make.names(paste0(ct$variable, "_", ct$target, "_vs_", ct$reference))
     if (!coef %in% resultsNames(d)) {
         stop_quietly(paste0("contrast '", ct$id, "': coefficient ", coef, " not found; DESeq2 has ",
                             paste(resultsNames(d), collapse = ", ")))
