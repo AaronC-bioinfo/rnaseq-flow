@@ -255,5 +255,5 @@ TXIMPORT:
   r-base: "4.5.3"
 Workflow:
   Nextflow: "26.10.7"
-  rnaseq-flow: "0.1.0dev"
+  rnaseq-flow: "1.0.0"
 ```

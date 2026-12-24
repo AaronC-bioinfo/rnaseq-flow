@@ -4,7 +4,9 @@ All notable changes to rnaseq-flow are written down here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] (planned v1.0.0)
+## [Unreleased]
+
+## [1.0.0] - 2026-12-24
 
 ### Added
 - Pipeline: FastQC (raw and trimmed reads) → fastp → Salmon (index + quant) → MultiQC → tximport → DESeq2 (with apeglm shrinkage) → fgsea (MSigDB Hallmark) → one HTML report.
@@ -25,6 +27,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Dataset A run on Google Cloud Batch with a decoy-aware index; time and cost write-up (`docs/cost_and_runtime.md`).
 - Docs: `docs/output.md`, `docs/containers.md`, `docs/data_inventory.md`, `docs/validation.md`, `docs/cost_and_runtime.md`.
 - `CHANGELOG.md`, `CITATIONS.md`, `.pre-commit-config.yaml`, and a headline figure in `results_showcase/`.
+- The full Dataset A report on GitHub Pages: https://aaronc-bioinfo.github.io/rnaseq-flow/ (made with 0.1.0dev).
+- `CITATION.cff`: how to cite the pipeline.
 
 ### Changed
 - `SALMON_INDEX` on Google Batch gets an attached 200 GB pd-standard disk for its scratch folder.
@@ -35,6 +39,7 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `--contrasts` and `--design` are checked against the samplesheet before any process runs, with the same messages as `deseq2_de.R`.
 - The `strandedness` column now sets Salmon's `--libType` (`auto` → `A`, `forward` → `ISF`, `reverse` → `ISR`, `unstranded` → `IU`); `auto` runs the same command as before, but `-resume` of an older run runs `SALMON_QUANT` again once (Nextflow hashes the process code).
 - README: the resource caps (4 CPUs, 6 GB per step outside `test`) and how to lower them with `-c`.
+- The HTML report no longer uses MathJax, so a new report loads nothing from the web.
 
 ### Fixed
 - `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` now works from any folder: the test profile reads a samplesheet whose FASTQs are GitHub URLs pinned to one commit, and CI runs it from an empty folder (FIX-02).

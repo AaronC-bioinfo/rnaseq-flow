@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: rnaseq-flow
+abstract: >-
+  A containerized, tested Nextflow DSL2 pipeline for bulk RNA-seq with paired-end
+  reads. It runs FastQC, fastp, Salmon, MultiQC, tximport, DESeq2 and fgsea
+  (MSigDB Hallmark gene sets), and goes from FASTQ files to differential
+  expression, pathways and one HTML report. Every process runs in a container
+  pinned by digest.
+authors:
+  - family-names: Chintala
+    given-names: Aaron
+version: 1.0.0
+date-released: "2026-12-24"
+license: MIT
+repository-code: "https://github.com/AaronC-bioinfo/rnaseq-flow"
+url: "https://aaronc-bioinfo.github.io/rnaseq-flow/"
+keywords:
+  - RNA-seq
+  - Nextflow
+  - bioinformatics
+  - differential expression
+  - Salmon
+  - DESeq2
+  - gene set enrichment analysis
