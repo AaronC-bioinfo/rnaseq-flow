@@ -185,7 +185,7 @@ Dataset A (8 samples, 21.72 GB of FASTQ), one run each. Details: [docs/cost_and_
 |---|---|---|---|
 | Salmon index | transcripts only (no decoys) | transcripts + genome decoys | — |
 | Tasks | 39 | 40 | — |
-| Wall time | 1h 2m 35s | 2h 24m 55s | not run |
+| Wall time | 1h 2m 37s | 2h 24m 55s | not run |
 | CPU hours used | 4.4 | 13.2 | — |
 | Cost | no cloud bill | $0.58 (about $0.07 per sample), spot VMs, before credits | — |
 
