@@ -35,9 +35,9 @@ nextflow_process {
             assertAll(
                 { assert process.success },
                 { assert htmlNames.size() == 1 },
-                { assert htmlNames[0][1] == [ "SRR1039508_R1_fastqc.html", "SRR1039508_R2_fastqc.html" ] },
+                { assert htmlNames[0][1] == [ "SRR1039508_1_fastqc.html", "SRR1039508_2_fastqc.html" ] },
                 { assert zipNames.size() == 1 },
-                { assert zipNames[0][1] == [ "SRR1039508_R1_fastqc.zip", "SRR1039508_R2_fastqc.zip" ] },
+                { assert zipNames[0][1] == [ "SRR1039508_1_fastqc.zip", "SRR1039508_2_fastqc.zip" ] },
                 { assert snapshot(
                     htmlNames,
                     zipNames,

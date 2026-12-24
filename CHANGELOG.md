@@ -29,8 +29,10 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 - `SALMON_INDEX` on Google Batch gets an attached 200 GB pd-standard disk for its scratch folder.
 - Google Batch runs at most 8 jobs at a time (`queueSize = 8`).
+- Raw FastQC reports are named by sample: `fastqc/raw/<sample>_{1,2}_fastqc.*` (they were named after the FASTQ file). Trimmed names are unchanged.
 
 ### Fixed
 - `nextflow run AaronC-bioinfo/rnaseq-flow -profile test,docker` now works from any folder: the test profile reads a samplesheet whose FASTQs are GitHub URLs pinned to one commit, and CI runs it from an empty folder (FIX-02).
 - `CAT_FASTA` stages each input in its own folder, so two inputs with the same file name no longer stop Nextflow 26.04.0 (FIX-01).
 - `SALMON_INDEX` on Google Batch no longer binds `/tmp` twice ("Duplicate mount point" in Docker).
+- Two samples whose FASTQs have the same file name in different folders no longer overwrite each other's FastQC reports, and MultiQC keeps both.

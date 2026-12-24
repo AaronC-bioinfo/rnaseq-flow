@@ -40,8 +40,8 @@ FastQC runs **twice**: once on the raw reads and once on the reads fastp made, s
 
 | Path | What it is |
 |---|---|
-| `fastqc/raw/<sample>_R{1,2}_fastqc.html` | report for each raw FASTQ file (open in a browser) |
-| `fastqc/raw/<sample>_R{1,2}_fastqc.zip` | the same results as text tables (MultiQC reads these) |
+| `fastqc/raw/<sample>_{1,2}_fastqc.html` | report for each raw FASTQ file (open in a browser) |
+| `fastqc/raw/<sample>_{1,2}_fastqc.zip` | the same results as text tables (MultiQC reads these) |
 | `fastqc/trimmed/<sample>_{1,2}.fastp_fastqc.html` | report for each trimmed FASTQ file |
 | `fastqc/trimmed/<sample>_{1,2}.fastp_fastqc.zip` | text tables for the trimmed files |
 
@@ -49,6 +49,10 @@ How to read it: FastQC flags (pass / warn / fail) are tuned for genomic DNA.
 For RNA-seq, "fail" on *per base sequence content* (random-hexamer priming bias at the read start) and on
 *sequence duplication* (highly expressed genes give many identical reads) is normal.
 Look at per-base quality and adapter content instead.
+
+The reports are named by the `sample` column, not by the FASTQ file name: inside the task each read is
+linked to `<sample>_1` / `<sample>_2` before FastQC runs. So two samples whose FASTQs have the same name
+in different folders (`sampleA/reads_R1.fastq.gz`, `sampleB/reads_R1.fastq.gz`) keep separate reports.
 
 ## fastp
 
@@ -121,7 +125,7 @@ in pipeline order. Settings live in `assets/multiqc_config.yml`.
 | `multiqc/multiqc_report_data/multiqc.log` | MultiQC's own log |
 
 Sample names: `.fastp` is stripped, so fastp and Salmon rows are named by sample (`SRR1039508`)
-and FastQC rows by file (`SRR1039508_R1` raw, `SRR1039508_1` trimmed).
+and FastQC rows by sample and read (`SRR1039508_1`, `SRR1039508_2`; raw and trimmed each in their own section).
 The report has no local paths or run time in it, so it looks the same wherever it is made.
 
 ## tximport

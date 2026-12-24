@@ -1,0 +1,68 @@
+// Two samples whose FASTQ files have the same names in different folders
+// (sampleA/reads_R1.fastq.gz and sampleB/reads_R1.fastq.gz). FastQC names its reports
+// after the input file, so without renaming one sample's reports overwrite the other's
+// in fastqc/raw/ and MultiQC keeps only one of them. FASTQC links each read to
+// <sample>_1 / <sample>_2 first, so both samples must appear everywhere.
+// Run it with: nf-test test tests/same_fastq_names.nf.test --profile docker
+
+// Copy two test samples into <launchDir>/sampleA/ and sampleB/ under the same file
+// names, write a samplesheet for them, and return its path. tests/data/ is only read.
+def sameNameSheet = { projectRoot, testLaunchDir ->
+    def rows = ["sample,fastq_1,fastq_2,strandedness,condition,donor"]
+    [ sampleA: ['SRR1039508', 'untreated'], sampleB: ['SRR1039509', 'dex'] ].each { sample, src ->
+        def dir = new File("${testLaunchDir}", sample)
+        dir.mkdirs()
+        ['1', '2'].each { n ->
+            def target = new File(dir, "reads_R${n}.fastq.gz")
+            target.bytes = new File("${projectRoot}/tests/data/${src[0]}_R${n}.fastq.gz").bytes
+        }
+        rows << "${sample},${dir}/reads_R1.fastq.gz,${dir}/reads_R2.fastq.gz,auto,${src[1]},D1"
+    }
+    def sheet = new File("${testLaunchDir}", "samplesheet_same_names.csv")
+    sheet.text = rows.join('\n') + '\n'
+    return sheet.absolutePath
+}
+
+nextflow_pipeline {
+
+    name "main.nf: FASTQs with the same file name in different folders"
+    script "../main.nf"
+
+    tag "pipeline"
+
+    test("two samples, same FASTQ names: both in fastqc/raw and in MultiQC") {
+
+        when {
+            params {
+                input            = sameNameSheet(projectDir, launchDir)
+                // Transcripts only (no decoys) and no contrasts: QC and quantification
+                // are enough here, and 2 samples cannot be compared by DESeq2 anyway.
+                transcript_fasta = "${projectDir}/tests/data/ref/transcripts.fa.gz"
+                outdir           = "${outputDir}"
+            }
+        }
+
+        then {
+            def rawFiles = (new File("${outputDir}/fastqc/raw").list() ?: [] as String[]).sort()
+            def trimmedFiles = (new File("${outputDir}/fastqc/trimmed").list() ?: [] as String[]).sort()
+            // MultiQC's FastQC tables (TSV): first column is the sample name
+            def mqcSamples = { String name ->
+                def f = new File("${outputDir}/multiqc/multiqc_report_data/${name}")
+                f.isFile() ? f.readLines().drop(1).collect { line -> line.split('\t')[0] }.sort() : []
+            }
+            def expected = ['sampleA_1', 'sampleA_2', 'sampleB_1', 'sampleB_2']
+            assertAll(
+                { assert workflow.success },
+                { assert rawFiles == expected.collectMany { s -> ["${s}_fastqc.html", "${s}_fastqc.zip"] } },
+                { assert trimmedFiles == expected.collectMany { s ->
+                    def (id, n) = s.tokenize('_')
+                    ["${id}_${n}.fastp_fastqc.html", "${id}_${n}.fastp_fastqc.zip"]
+                } },
+                { assert mqcSamples('multiqc_fastqc_fastqc_raw.txt') == expected },
+                { assert mqcSamples('multiqc_fastqc_fastqc_trimmed.txt') == expected },
+                { assert snapshot(rawFiles, trimmedFiles).match() }
+            )
+        }
+    }
+
+}

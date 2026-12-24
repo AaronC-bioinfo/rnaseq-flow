@@ -1,0 +1,31 @@
+{
+    "two samples, same FASTQ names: both in fastqc/raw and in MultiQC": {
+        "content": [
+            [
+                "sampleA_1_fastqc.html",
+                "sampleA_1_fastqc.zip",
+                "sampleA_2_fastqc.html",
+                "sampleA_2_fastqc.zip",
+                "sampleB_1_fastqc.html",
+                "sampleB_1_fastqc.zip",
+                "sampleB_2_fastqc.html",
+                "sampleB_2_fastqc.zip"
+            ],
+            [
+                "sampleA_1.fastp_fastqc.html",
+                "sampleA_1.fastp_fastqc.zip",
+                "sampleA_2.fastp_fastqc.html",
+                "sampleA_2.fastp_fastqc.zip",
+                "sampleB_1.fastp_fastqc.html",
+                "sampleB_1.fastp_fastqc.zip",
+                "sampleB_2.fastp_fastqc.html",
+                "sampleB_2.fastp_fastqc.zip"
+            ]
+        ],
+        "timestamp": "2026-12-23T09:58:05.005745734",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.7"
+        }
+    }
+}

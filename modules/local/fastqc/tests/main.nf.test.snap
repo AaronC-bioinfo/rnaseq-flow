@@ -7,8 +7,8 @@
                         "id": "SRR1039508"
                     },
                     [
-                        "SRR1039508_R1_fastqc.html",
-                        "SRR1039508_R2_fastqc.html"
+                        "SRR1039508_1_fastqc.html",
+                        "SRR1039508_2_fastqc.html"
                     ]
                 ]
             ],
@@ -18,8 +18,8 @@
                         "id": "SRR1039508"
                     },
                     [
-                        "SRR1039508_R1_fastqc.zip",
-                        "SRR1039508_R2_fastqc.zip"
+                        "SRR1039508_1_fastqc.zip",
+                        "SRR1039508_2_fastqc.zip"
                     ]
                 ]
             ],
@@ -31,7 +31,7 @@
                 ]
             ]
         ],
-        "timestamp": "2026-12-10T14:34:35.844557896",
+        "timestamp": "2026-12-23T09:57:13.838710825",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"
@@ -46,8 +46,8 @@
                             "id": "SRR1039508"
                         },
                         [
-                            "SRR1039508_R1_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "SRR1039508_R2_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "SRR1039508_1_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_2_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
                     ]
                 ],
@@ -57,8 +57,8 @@
                             "id": "SRR1039508"
                         },
                         [
-                            "SRR1039508_R1_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "SRR1039508_R2_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "SRR1039508_1_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_2_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
                     ]
                 ],
@@ -75,8 +75,8 @@
                             "id": "SRR1039508"
                         },
                         [
-                            "SRR1039508_R1_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "SRR1039508_R2_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "SRR1039508_1_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_2_fastqc.html:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
                     ]
                 ],
@@ -93,14 +93,14 @@
                             "id": "SRR1039508"
                         },
                         [
-                            "SRR1039508_R1_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
-                            "SRR1039508_R2_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
+                            "SRR1039508_1_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e",
+                            "SRR1039508_2_fastqc.zip:md5,d41d8cd98f00b204e9800998ecf8427e"
                         ]
                     ]
                 ]
             }
         ],
-        "timestamp": "2026-12-10T14:34:39.918343839",
+        "timestamp": "2026-12-23T09:57:19.352286557",
         "meta": {
             "nf-test": "0.9.5",
             "nextflow": "26.10.7"

@@ -36,7 +36,8 @@ module_order:
 # Sample names: strip tool suffixes so every tool shows the same sample ID.
 #   SRR1039508.fastp.json          -> SRR1039508          (fastp)
 #   SRR1039508_1.fastp.fastq.gz    -> SRR1039508_1        (FastQC, trimmed)
-#   SRR1039508_R1.fastq.gz         -> SRR1039508_R1       (FastQC, raw)
+#   SRR1039508_1.fastq.gz          -> SRR1039508_1        (FastQC, raw; FASTQC links each
+#                                                          read to <sample>_<n> first)
 # Salmon takes the sample name from its output folder (SRR1039508).
 extra_fn_clean_exts:
   - ".fastp"
