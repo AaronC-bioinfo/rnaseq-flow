@@ -6,7 +6,7 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-24
+## [1.0.0] - 2026-12-25
 
 ### Added
 - Pipeline: FastQC (raw and trimmed reads) → fastp → Salmon (index + quant) → MultiQC → tximport → DESeq2 (with apeglm shrinkage) → fgsea (MSigDB Hallmark) → one HTML report.

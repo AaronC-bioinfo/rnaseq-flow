@@ -12,7 +12,7 @@ authors:
   - family-names: Chintala
     given-names: Aaron
 version: 1.0.0
-date-released: "2026-12-24"
+date-released: "2026-12-25"
 license: MIT
 repository-code: "https://github.com/AaronC-bioinfo/rnaseq-flow"
 url: "https://aaronc-bioinfo.github.io/rnaseq-flow/"
