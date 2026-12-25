@@ -6,6 +6,7 @@ A small, containerized, tested Nextflow DSL2 pipeline for bulk RNA-seq, from FAS
 [![Nextflow](https://img.shields.io/badge/nextflow-%E2%89%A526.04.0-23aa62.svg)](https://www.nextflow.io/)
 [![nf-test](https://img.shields.io/badge/tested_with-nf--test-337ab7.svg)](https://www.nf-test.com/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25637642.svg)](https://doi.org/10.5281/zenodo.25637642)
 
 An independent portfolio project on public data. It is not an nf-core pipeline, and it is not used in production or for clinical work.
 Every push runs `nextflow lint` and all nf-tests (modules, subworkflows, full pipeline) in Docker on Nextflow 26.04.0 and 26.10.7.
@@ -206,6 +207,7 @@ Dataset A (8 samples, 21.72 GB of FASTQ), one run each. Details: [docs/cost_and_
 
 ## Citations and licence
 
+- To cite the pipeline: [10.5281/zenodo.25637642](https://doi.org/10.5281/zenodo.25637642) (all versions), or [10.5281/zenodo.25637643](https://doi.org/10.5281/zenodo.25637643) for v1.0.0.
 - Tools, data and gene sets to cite: [CITATIONS.md](CITATIONS.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 - MSigDB Hallmark gene sets: CC BY 4.0 ([terms](https://www.gsea-msigdb.org/gsea/msigdb_license_terms.jsp)).
 - Code: MIT, see [LICENSE](LICENSE).

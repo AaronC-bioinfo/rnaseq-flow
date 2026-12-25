@@ -6,6 +6,9 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- The Zenodo DOI for all versions, 10.5281/zenodo.25637642, in the README, `CITATION.cff` and `nextflow.config`.
+
 ## [1.0.0] - 2026-12-25
 
 ### Added

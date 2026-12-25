@@ -177,7 +177,7 @@ Done when TXIMPORT, DESEQ2_DE and FGSEA run and the pipeline test is green, incl
   - Goal: README in the blueprint §15 order, headline figure in `results_showcase/`, numbers only from real runs.
   - Files: `README.md`, `results_showcase/`
   - Done when: `grep -q "Quick start" README.md`
-- [ ] **M6-T03** — GitHub Pages report, tag v1.0.0, Zenodo DOI (needs Aaron)
+- [x] **M6-T03** — GitHub Pages report, tag v1.0.0, Zenodo DOI (needs Aaron)
 
 ## M7 — Dataset B study → v1.1.0
 - [ ] **M7-T01** — Dataset B samplesheet
